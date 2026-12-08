@@ -227,6 +227,21 @@
             animation: yesBashStrike 0.42s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        /* 「好啊」撞擊後的得意搖擺特效（不改變整體尺寸） */
+        @keyframes yesVictoryWobble {
+            0% { transform: translateX(0) rotate(0deg); }
+            18% { transform: translateX(calc(var(--bash-dir, 1) * 6px)) rotate(11deg); }
+            36% { transform: translateX(calc(var(--bash-dir, 1) * -5px)) rotate(-10deg); }
+            54% { transform: translateX(calc(var(--bash-dir, 1) * 4px)) rotate(7deg); }
+            72% { transform: translateX(calc(var(--bash-dir, 1) * -2px)) rotate(-5deg); }
+            88% { transform: translateX(1px) rotate(2deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+
+        .animate-yes-wobble {
+            animation: yesVictoryWobble 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
         /* 「不要」按鈕被撞碎震動裂開效果 */
         @keyframes noShatterShake {
             0% { transform: scale(1) rotate(0deg); filter: brightness(1.15); }
@@ -1468,15 +1483,21 @@
 
                 const yesAfter = yesBtn.getBoundingClientRect();
                 const yesDx = yesBefore.left - yesAfter.left;
-                const yesScale = 1.24;
-                yesBtn.style.setProperty('--yes-scale', yesScale.toString());
+                yesBtn.style.setProperty('--yes-scale', '1');
 
                 yesBtn.style.transition = 'none';
-                yesBtn.style.transform = `translateX(${yesDx}px) scale(${yesScale})`;
+                yesBtn.style.transform = `translateX(${yesDx}px)`;
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
                         yesBtn.style.transition = 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
-                        yesBtn.style.transform = `translateX(0px) scale(${yesScale})`;
+                        yesBtn.style.transform = 'translateX(0px)';
+                        setTimeout(() => {
+                            yesBtn.style.transition = '';
+                            yesBtn.style.transform = '';
+                            yesBtn.classList.remove('animate-yes-wobble');
+                            void yesBtn.offsetWidth;
+                            yesBtn.classList.add('animate-yes-wobble');
+                        }, 360);
                     });
                 });
 
@@ -1508,27 +1529,34 @@
                 yesBtn.style.setProperty('--bash-dir', '-1');
             }
 
-            // 記錄互換後的新座標並計算位移差，做出真實衝撞＋被撞飛對調位移動畫
+            // 記錄互換後的新座標並計算位移差，做出真實衝撞＋被撞飛對調位移動畫（保持原尺寸不變大）
             const yesAfter = yesBtn.getBoundingClientRect();
             const noAfter = noBtn.getBoundingClientRect();
             const yesDx = yesBefore.left - yesAfter.left;
             const noDx = noBefore.left - noAfter.left;
 
-            const yesScale = Math.min(1 + dodgeCount * 0.045, 1.24);
-            yesBtn.style.setProperty('--yes-scale', yesScale.toString());
+            yesBtn.style.setProperty('--yes-scale', '1');
 
-            // 取消過渡先放回原位，再以彈力動畫衝向新位置
+            // 取消過渡先放回原位，再以彈力動畫衝向新位置並接續得意搖擺特效
+            yesBtn.classList.remove('animate-yes-wobble');
             yesBtn.style.transition = 'none';
             noBtn.style.transition = 'none';
-            yesBtn.style.transform = `translateX(${yesDx}px) scale(${yesScale})`;
+            yesBtn.style.transform = `translateX(${yesDx}px)`;
             noBtn.style.transform = `translateX(${noDx}px)`;
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    yesBtn.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+                    yesBtn.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
                     noBtn.style.transition = 'transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1)';
-                    yesBtn.style.transform = `translateX(0px) scale(${yesScale})`;
+                    yesBtn.style.transform = 'translateX(0px)';
                     noBtn.style.transform = 'translateX(0px)';
+                    setTimeout(() => {
+                        yesBtn.style.transition = '';
+                        yesBtn.style.transform = '';
+                        yesBtn.classList.remove('animate-yes-wobble');
+                        void yesBtn.offsetWidth;
+                        yesBtn.classList.add('animate-yes-wobble');
+                    }, 280);
                 });
             });
 
@@ -1566,10 +1594,11 @@
             clearGroundDebris();
             updateNoButtonCracks(0);
             buttonsWrapper.insertBefore(yesBtn, noBtn);
+            yesBtn.classList.remove('animate-yes-wobble');
             yesBtn.style.transition = '';
             noBtn.style.transition = '';
             yesBtn.style.setProperty('--yes-scale', '1');
-            yesBtn.style.transform = 'scale(1)';
+            yesBtn.style.transform = '';
             if (yesWinnerCrown) {
                 yesWinnerCrown.classList.add('hidden');
                 yesWinnerCrown.classList.remove('animate-crown-wear');

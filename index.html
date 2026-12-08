@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>有一個重要問題想問妳... 💛</title>
     <!-- 載入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -520,10 +520,10 @@
 
             <!-- 底部聊天輸入欄 (Chat Footer - 已移除一鍵複製按鈕) -->
             <footer class="bg-white/95 backdrop-blur-md border-t border-pink-100 p-3 shrink-0">
-                <!-- 模擬通訊軟體文字輸入框 -->
+                <!-- 模擬通訊軟體文字輸入框（字級 16px 防止手機點擊輸入時畫面自動放大） -->
                 <form id="chat-input-form" class="flex items-center gap-2">
                     <input type="text" id="chat-text-input" placeholder="請先在下方輸入妳的暱稱喔 ✨" autocomplete="off"
-                        class="flex-1 bg-stone-100 focus:bg-white text-stone-700 text-xs sm:text-sm px-3.5 py-2.5 rounded-full border border-transparent focus:border-fuchsia-300 focus:outline-none transition-all">
+                        class="flex-1 bg-stone-100 focus:bg-white text-stone-700 text-base px-3.5 py-2 rounded-full border border-transparent focus:border-fuchsia-300 focus:outline-none transition-all">
                     <button type="submit" aria-label="傳送訊息"
                         class="w-9 h-9 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 hover:opacity-95 text-white flex items-center justify-center shadow-sm active:scale-90 transition-all shrink-0 cursor-pointer">
                         <svg class="w-4 h-4 translate-x-0.5" fill="currentColor" viewBox="0 0 20 20">

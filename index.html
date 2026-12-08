@@ -605,10 +605,10 @@
             </div>
 
             <!-- 互動按鈕區 -->
-            <div id="buttons-wrapper" class="w-full pt-2 pb-1 flex items-center justify-center gap-4 min-h-[68px] relative">
+            <div id="buttons-wrapper" class="w-full pt-2 pb-1 flex items-center justify-center gap-2.5 sm:gap-4 min-h-[64px] relative">
                 <!-- 【好啊】肯定按鈕（最終勝利時右上角會戴上歪斜皇冠） -->
                 <button id="yes-btn" type="button"
-                    class="relative z-20 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-lg shadow-lg shadow-rose-300/60 active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer">
+                    class="relative z-20 px-4 sm:px-7 py-2.5 sm:py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-rose-300/60 active:scale-95 transition-all duration-200 flex items-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap shrink-0">
                     <!-- 右上角歪斜皇冠（最後一個否定消失時戴上） -->
                     <span id="yes-winner-crown" class="hidden absolute -top-4 -right-3.5 pointer-events-none drop-shadow-md select-none" aria-hidden="true">
                         <svg viewBox="0 0 40 32" class="w-8 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -621,12 +621,12 @@
                         </svg>
                     </span>
                     <span>好啊</span>
-                    <span class="text-xl">❤️</span>
+                    <span class="text-lg sm:text-xl">❤️</span>
                 </button>
 
                 <!-- 【不要】會被「好啊」撞碎並互換位置的按鈕（含隨撞擊次數累積的裂痕層） -->
                 <button id="no-btn" type="button"
-                    class="dodge-transition relative overflow-hidden z-30 px-6 py-3.5 rounded-2xl bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-bold text-base shadow-md active:scale-95 cursor-pointer whitespace-nowrap">
+                    class="dodge-transition relative overflow-hidden z-30 px-3.5 sm:px-6 py-2.5 sm:py-3.5 rounded-2xl bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-bold text-sm sm:text-base shadow-md active:scale-95 cursor-pointer whitespace-nowrap shrink-0">
                     <!-- 動態裂痕 SVG 覆蓋層（隨撞擊次數增加逐漸浮現更多裂痕，透明度 40%） -->
                     <svg id="no-btn-cracks" viewBox="0 0 160 60" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full opacity-40" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <!-- 第 1 次撞擊裂痕（左上邊緣微裂） -->
@@ -1618,7 +1618,7 @@
             } else {
                 noBtn.textContent = '不要 😢';
             }
-            noBtn.className = 'dodge-transition relative overflow-hidden z-30 px-6 py-3.5 rounded-2xl bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-bold text-base shadow-md active:scale-95 cursor-pointer whitespace-nowrap';
+            noBtn.className = 'dodge-transition relative overflow-hidden z-30 px-3.5 sm:px-6 py-2.5 sm:py-3.5 rounded-2xl bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-bold text-sm sm:text-base shadow-md active:scale-95 cursor-pointer whitespace-nowrap shrink-0';
             teaseHint.classList.remove('opacity-100');
             teaseHint.classList.add('opacity-0');
             setHamsterExpression('normal');

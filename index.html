@@ -74,11 +74,11 @@
 
         /* 玻璃擬態卡片 */
         .glass-card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 2px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 20px 50px rgba(236, 72, 153, 0.15);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 50px rgba(236, 72, 153, 0.16);
         }
 
         /* 拒絕按鈕平滑移動過渡 */
@@ -89,12 +89,55 @@
                         background-color 0.3s ease;
         }
 
-        /* 行程小卡選中樣式 */
-        .activity-card.selected {
-            border-color: #f43f5e;
-            background-color: #fff1f2;
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 8px 20px -4px rgba(244, 63, 94, 0.25);
+        /* 通訊軟體氣泡出現動畫 */
+        @keyframes bubblePop {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .chat-bubble-anim {
+            animation: bubblePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 對方正在輸入中... 三個圓點跳動動畫 */
+        @keyframes typingDot {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+        .typing-dot:nth-child(1) { animation: typingDot 1.2s infinite 0s; }
+        .typing-dot:nth-child(2) { animation: typingDot 1.2s infinite 0.2s; }
+        .typing-dot:nth-child(3) { animation: typingDot 1.2s infinite 0.4s; }
+
+        /* 聊天室自訂捲軸 */
+        #chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        #chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(244, 114, 182, 0.3);
+            border-radius: 9999px;
+        }
+
+        /* AI 助理氣泡科技浪漫漸層微光邊框 */
+        .ai-bubble-card {
+            background: linear-gradient(#ffffff, #ffffff) padding-box,
+                        linear-gradient(135deg, #f43f5e, #a855f7, #ec4899) border-box;
+            border: 1.5px solid transparent;
+        }
+
+        @keyframes aiPulseBorder {
+            0%, 100% { box-shadow: 0 4px 16px rgba(236, 72, 153, 0.12); }
+            50% { box-shadow: 0 6px 22px rgba(168, 85, 247, 0.22); }
+        }
+        .ai-glow {
+            animation: aiPulseBorder 2.8s infinite ease-in-out;
         }
     </style>
 </head>
@@ -105,7 +148,7 @@
 
     <!-- 右下角低調自訂設定按鈕 -->
     <button id="open-settings-btn" title="自訂邀請內容與分享連結" 
-        class="fixed bottom-4 right-4 z-40 p-2.5 rounded-full bg-white/60 hover:bg-white/95 text-pink-400 hover:text-rose-500 shadow-sm backdrop-blur-sm transition-all duration-300 opacity-55 hover:opacity-100 flex items-center gap-1.5 text-xs font-medium">
+        class="fixed bottom-4 right-4 z-40 p-2.5 rounded-full bg-white/60 hover:bg-white/95 text-pink-400 hover:text-rose-500 shadow-sm backdrop-blur-sm transition-all duration-300 opacity-55 hover:opacity-100 flex items-center gap-1.5 text-xs font-medium cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -114,12 +157,12 @@
     </button>
 
     <!-- 主互動卡片容器 -->
-    <main id="main-card" class="glass-card relative z-10 w-full max-w-md rounded-3xl p-6 sm:p-9 text-center transition-all duration-500">
+    <main id="main-card" class="glass-card relative z-10 w-full max-w-[440px] rounded-[28px] overflow-hidden text-center transition-all duration-500">
         
         <!-- 階段一：提問畫面 -->
-        <div id="ask-view" class="flex flex-col items-center">
-            <!-- 可愛害羞小熊捧愛心 SVG 插畫 -->
-            <div class="bear-animate mb-5 relative">
+        <div id="ask-view" class="flex flex-col items-center p-6 sm:p-9">
+            <!-- 可愛害羞小熊捧愛心 SVG 插畫（支援動態表情變化） -->
+            <div id="bear-container" class="bear-animate mb-5 relative">
                 <svg class="w-32 h-32 sm:w-36 sm:h-36 drop-shadow-md" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <!-- 漂浮小愛心 -->
                     <path d="M35 45C35 38 43 34 48 40C53 34 61 38 61 45C61 53 48 61 48 61C48 61 35 53 35 45Z" fill="#FB7185"/>
@@ -134,15 +177,26 @@
                     <!-- 臉頰腮紅 -->
                     <ellipse cx="66" cy="114" rx="11" ry="7" fill="#FDA4AF" opacity="0.85"/>
                     <ellipse cx="134" cy="114" rx="11" ry="7" fill="#FDA4AF" opacity="0.85"/>
-                    <!-- 眼睛 -->
-                    <circle cx="76" cy="98" r="6" fill="#4A2E1B"/>
-                    <circle cx="74" cy="96" r="2" fill="#FFFFFF"/>
-                    <circle cx="124" cy="98" r="6" fill="#4A2E1B"/>
-                    <circle cx="122" cy="96" r="2" fill="#FFFFFF"/>
+                    <!-- 正常眼睛 -->
+                    <g id="bear-eyes-normal">
+                        <circle cx="76" cy="98" r="6" fill="#4A2E1B"/>
+                        <circle cx="74" cy="96" r="2" fill="#FFFFFF"/>
+                        <circle cx="124" cy="98" r="6" fill="#4A2E1B"/>
+                        <circle cx="122" cy="96" r="2" fill="#FFFFFF"/>
+                    </g>
+                    <!-- 委屈眼淚（當嘗試點「不要」時顯示） -->
+                    <g id="bear-eyes-plead" class="hidden">
+                        <path d="M68 96Q76 90 84 96" stroke="#4A2E1B" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M116 96Q124 90 132 96" stroke="#4A2E1B" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="76" cy="101" r="5" fill="#4A2E1B"/>
+                        <circle cx="124" cy="101" r="5" fill="#4A2E1B"/>
+                        <path d="M65 106C65 106 61 113 65 116C69 113 65 106 65 106Z" fill="#60A5FA"/>
+                        <path d="M135 106C135 106 131 113 135 116C139 113 135 106 135 106Z" fill="#60A5FA"/>
+                    </g>
                     <!-- 嘴巴區域 -->
                     <ellipse cx="100" cy="114" rx="18" ry="14" fill="#FFF3E6"/>
                     <ellipse cx="100" cy="108" rx="6" ry="4" fill="#4A2E1B"/>
-                    <path d="M93 116Q100 123 107 116" stroke="#4A2E1B" stroke-width="3" stroke-linecap="round"/>
+                    <path id="bear-mouth" d="M93 116Q100 123 107 116" stroke="#4A2E1B" stroke-width="3" stroke-linecap="round"/>
                     <!-- 小熊雙手捧著大愛心 -->
                     <path d="M100 176C100 176 62 152 62 128C62 114 75 106 87 113C93 116 97 121 100 126C103 121 107 116 113 113C125 106 138 114 138 128C138 152 100 176 100 176Z" fill="#F43F5E"/>
                     <path d="M75 123C78 118 84 117 88 120" stroke="#FFE4E6" stroke-width="3" stroke-linecap="round"/>
@@ -179,75 +233,77 @@
             <p id="tease-hint" class="mt-5 text-xs sm:text-sm text-pink-500 font-medium h-5 opacity-0 transition-opacity duration-300"></p>
         </div>
 
-        <!-- 階段二：答應後的慶祝畫面（預設隱藏） -->
-        <div id="celebrate-view" class="hidden flex-col items-center animate-fade-in">
-            <!-- 開心慶祝插畫 -->
-            <div class="mb-4 relative">
-                <div class="text-6xl sm:text-7xl animate-bounce">🥰</div>
-                <span class="absolute -top-2 -left-6 text-2xl animate-ping">💖</span>
-                <span class="absolute -top-1 -right-6 text-2xl animate-pulse">✨</span>
-            </div>
-
-            <h2 class="text-2xl sm:text-3xl font-black text-rose-600 mb-2">
-                太棒了！那就這麼說定囉！🥰✨
-            </h2>
+        <!-- 階段二：AI 約會專屬助理對話框慶祝畫面（預設隱藏） -->
+        <div id="celebrate-view" class="hidden flex-col h-[575px] max-h-[84vh] bg-gradient-to-b from-[#fdf6fa] via-[#f9eff5] to-[#f6ebf3] text-left">
             
-            <p id="display-success-msg" class="text-sm sm:text-base text-rose-500 bg-rose-50/90 border border-rose-200 rounded-2xl px-4 py-3 mb-6 leading-relaxed">
-                時間地點交給我安排，期待見到妳！💖
-            </p>
-
-            <!-- 互動小卡：選個想吃的 / 想去的 -->
-            <div class="w-full text-left mb-5">
-                <div class="flex items-center justify-between mb-2.5 px-1">
-                    <span class="text-xs sm:text-sm font-bold text-rose-600">💌 偷偷告訴我，那天想做什麼？（可複選）</span>
-                </div>
-                
-                <div id="activity-grid" class="grid grid-cols-2 gap-2.5">
-                    <button type="button" data-activity="美食大餐 🍽️" class="activity-card p-3 rounded-2xl border-2 border-pink-100 bg-white/80 hover:border-pink-300 text-left transition-all duration-200 flex items-center gap-2.5 cursor-pointer">
-                        <span class="text-2xl">🍽️</span>
-                        <div>
-                            <div class="text-xs sm:text-sm font-bold text-stone-700">美食大餐</div>
-                            <div class="text-[11px] text-stone-400">吃頓好料的</div>
+            <!-- 聊天室頂部導覽列 (AI Date Concierge Header) -->
+            <header class="bg-white/95 backdrop-blur-md px-4 py-3 border-b border-pink-100 flex items-center justify-between shrink-0 shadow-2xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <!-- AI 機器人 / 星星科技浪漫頭像與呼吸綠燈 -->
+                    <div class="relative shrink-0">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-500 via-fuchsia-500 to-indigo-500 flex items-center justify-center text-white shadow-sm border border-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+                            </svg>
                         </div>
-                    </button>
-
-                    <button type="button" data-activity="看場電影 🎬" class="activity-card p-3 rounded-2xl border-2 border-pink-100 bg-white/80 hover:border-pink-300 text-left transition-all duration-200 flex items-center gap-2.5 cursor-pointer">
-                        <span class="text-2xl">🎬</span>
-                        <div>
-                            <div class="text-xs sm:text-sm font-bold text-stone-700">看場電影</div>
-                            <div class="text-[11px] text-stone-400">配爆米花可樂</div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-400 border-2 border-white rounded-full animate-pulse"></span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h2 id="display-sender" class="font-black text-stone-800 text-sm sm:text-base leading-tight truncate">
+                                約會小幫手 AI ✨
+                            </h2>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-rose-100 to-purple-100 text-fuchsia-600 font-bold border border-fuchsia-200/60 shrink-0">
+                                AI 智能排程中
+                            </span>
                         </div>
-                    </button>
-
-                    <button type="button" data-activity="咖啡廳下午茶 ☕" class="activity-card p-3 rounded-2xl border-2 border-pink-100 bg-white/80 hover:border-pink-300 text-left transition-all duration-200 flex items-center gap-2.5 cursor-pointer">
-                        <span class="text-2xl">☕</span>
-                        <div>
-                            <div class="text-xs sm:text-sm font-bold text-stone-700">咖啡廳下午茶</div>
-                            <div class="text-[11px] text-stone-400">甜點與聊天</div>
-                        </div>
-                    </button>
-
-                    <button type="button" data-activity="夜景散步 🌃" class="activity-card p-3 rounded-2xl border-2 border-pink-100 bg-white/80 hover:border-pink-300 text-left transition-all duration-200 flex items-center gap-2.5 cursor-pointer">
-                        <span class="text-2xl">🌃</span>
-                        <div>
-                            <div class="text-xs sm:text-sm font-bold text-stone-700">夜景散步</div>
-                            <div class="text-[11px] text-stone-400">吹風看星星</div>
-                        </div>
-                    </button>
+                        <p id="header-status" class="text-[11px] text-emerald-600 font-medium truncate">
+                            AI 專屬助理・在線為您安排
+                        </p>
+                    </div>
                 </div>
 
-                <!-- 選擇後的即時反饋訊息 -->
-                <div id="activity-feedback" class="mt-3 text-center text-xs sm:text-sm font-bold text-rose-500 min-h-[24px] transition-all"></div>
+                <!-- 撒花與重選按鈕 -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="replay-confetti-btn" type="button" title="再放一次愛心彩帶"
+                        class="p-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-500 transition-colors cursor-pointer text-sm">
+                        🎉
+                    </button>
+                    <button id="reset-chat-btn" type="button" title="重新選擇時間與行程"
+                        class="px-2.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 transition-colors cursor-pointer text-xs font-bold">
+                        重選 ↺
+                    </button>
+                </div>
+            </header>
+
+            <!-- 聊天訊息捲動區域 (Chat Stream) -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3.5 scroll-smooth">
+                <!-- 訊息氣泡與單選選項卡片將由 JS 依序動態插入這裡 -->
             </div>
 
-            <!-- 一鍵複製回覆結果（方便女生直接貼回 LINE / IG 給邀請人） -->
-            <button id="copy-reply-btn" 
-                class="w-full py-3 px-5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold text-sm sm:text-base shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
-                <span>📋 複製回覆傳給他</span>
-            </button>
-            <p id="copy-reply-toast" class="text-xs text-emerald-600 font-bold mt-2 h-4 opacity-0 transition-opacity">
-                已複製！快去貼上傳送吧 💕
-            </p>
+            <!-- 底部聊天輸入欄與複製回覆 (Chat Footer) -->
+            <footer class="bg-white/95 backdrop-blur-md border-t border-pink-100 p-3 shrink-0 space-y-2.5">
+                <!-- 模擬通訊軟體文字輸入框 -->
+                <form id="chat-input-form" class="flex items-center gap-2">
+                    <input type="text" id="chat-text-input" placeholder="請先於上方點選選項，或輸入補充備註..." autocomplete="off"
+                        class="flex-1 bg-stone-100 focus:bg-white text-stone-700 text-xs sm:text-sm px-3.5 py-2.5 rounded-full border border-transparent focus:border-fuchsia-300 focus:outline-none transition-all">
+                    <button type="submit" aria-label="傳送訊息"
+                        class="w-9 h-9 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 hover:opacity-95 text-white flex items-center justify-center shadow-sm active:scale-90 transition-all shrink-0 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 translate-x-0.5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- 一鍵複製對話回覆按鈕 -->
+                <button id="copy-reply-btn" type="button"
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>📋 一鍵複製回覆傳給他</span>
+                </button>
+                <p id="copy-reply-toast" class="text-center text-[11px] text-emerald-600 font-bold hidden">
+                    ✅ 已複製完整約會回覆！快去貼到 LINE / IG 傳送吧 💕
+                </p>
+            </footer>
         </div>
     </main>
 
@@ -258,30 +314,36 @@
                 <h3 class="text-lg font-black text-rose-600 flex items-center gap-2">
                     <span>⚙️</span> 自訂約會邀請內容
                 </h3>
-                <button id="close-settings-btn" class="text-stone-400 hover:text-stone-600 p-1 rounded-full">
+                <button id="close-settings-btn" class="text-stone-400 hover:text-stone-600 p-1 rounded-full cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
 
-            <div class="space-y-4 text-left">
+            <div class="space-y-3.5 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-stone-600 mb-1">AI 助理 / 發起人顯示名稱</label>
+                    <input type="text" id="input-sender" placeholder="約會小幫手 AI ✨"
+                        class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700">
+                </div>
+
                 <div>
                     <label class="block text-xs font-bold text-stone-600 mb-1">邀請主標題</label>
                     <input type="text" id="input-title" placeholder="這週末有空嗎？要不要一起去約會？💕"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700">
+                        class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-stone-600 mb-1">邀請副標題 / 小提示</label>
                     <input type="text" id="input-subtitle" placeholder="我已經想好超棒的行程了，就差妳點頭答應囉～ ✨"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700">
+                        class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-stone-600 mb-1">她點【好啊】後的驚喜訊息</label>
-                    <textarea id="input-success" rows="2" placeholder="時間地點交給我安排，期待見到妳！💖"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700"></textarea>
+                    <label class="block text-xs font-bold text-stone-600 mb-1">問答完成後的結語（顯示於 AI 確認單）</label>
+                    <textarea id="input-success" rows="2" placeholder="排程已全數鎖定！系統已通知他準備好最棒的約會體驗囉 💖"
+                        class="w-full px-3.5 py-2 rounded-xl border border-pink-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700"></textarea>
                 </div>
 
                 <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
@@ -306,9 +368,10 @@
          * 1. 預設文案與狀態管理
          */
         const DEFAULT_CONFIG = {
+            sender: "約會小幫手 AI ✨",
             title: "這週末有空嗎？\n要不要一起去約會？💕",
             subtitle: "我已經想好超棒的行程了，就差妳點頭答應囉～ ✨",
-            successMsg: "時間地點交給我安排，期待見到妳！💖"
+            successMsg: "排程已全數鎖定！系統已通知他準備好最棒的約會體驗囉 💖"
         };
 
         // 拒絕按鈕的趣味防禦文案序列
@@ -316,64 +379,111 @@
             "不要 😢",
             "確定嗎？🥺",
             "再考慮一下嘛～",
-            "按錯了啦，是左邊那個！",
+            "點錯囉！在左邊 👈",
             "這個按鈕壞掉了 😜",
-            "不給按！哼哼 😤",
-            "系統強制導向好啊 ✨",
-            "好啊 ❤️"
+            "抓不到我 😝",
+            "只能選好啊喔 💕",
+            "系統強制導向好啊 ✨"
         ];
 
-        // 底部提示語
         const TEASE_HINTS = [
-            "哎呀，按鈕好像滑走了～ 🤭",
-            "真的不考慮一下嗎？我會準備好吃的喔！🍰",
-            "看來「不要」這個選項並不存在呢 ✨",
-            "左邊那個粉紅色的按鈕比較好按喔 👉❤️",
-            "別掙扎了，命運已經幫妳決定好啦～ 💕"
+            "哎呀，按鈕好像滑走了呢 🤭",
+            "小熊快哭出來了，真的不答應嗎？🥺",
+            "系統偵測到妳其實想按「好啊」💓",
+            "別追了，右邊那個按鈕是不會讓妳點到的～",
+            "看來命運已經幫妳決定好答案囉 ✨"
         ];
 
         let dodgeCount = 0;
         let yesScale = 1;
         let isConvertedToYes = false;
-        let selectedActivities = new Set();
+        let currentSuccessMsg = DEFAULT_CONFIG.successMsg;
+        let selectedTime = null;
+        let selectedActivities = [];
+        let selectedForbidden = null;
+        let customNotes = [];
+        let chatTimers = [];
+
+        // 第一題：時間單選設定
+        const TIME_OPTIONS = [
+            { id: 'sat_afternoon', label: '☀️ 週六下午', icon: '☀️', badge: '', reply: '收到！【☀️ 週六下午】已為您鎖定黃金時段，陽光與心情都會超棒 ✨' },
+            { id: 'sat_night', label: '🌙 週六晚上', icon: '🌙', badge: '', reply: '收到！【🌙 週六晚上】浪漫模式啟動，週末夜晚最適合好好放鬆享受 🥂' },
+            { id: 'sun_afternoon', label: '🌤️ 週日下午', icon: '🌤️', badge: '', reply: '收到！【🌤️ 週日下午】已排入行事曆，為週末畫下最美好的句點 ☕' },
+            { id: 'both_days', label: '💖 兩天都要', icon: '💖', badge: '小朋友才選擇', reply: '系統驚喜警報！！偵測到最高心動值【💖 兩天都要】，果然大人全都要，已自動升級為雙日豪華約會模式 🎉💕' }
+        ];
+
+        // 第二題：行程複選設定
+        const ACTIVITY_OPTIONS = [
+            { id: 'dinner', label: '🍽️ 美食大餐', icon: '🍽️', badge: '' },
+            { id: 'movie', label: '🎬 看場電影', icon: '🎬', badge: '' },
+            { id: 'cafe', label: '☕ 咖啡廳下午茶', icon: '☕', badge: '' },
+            { id: 'nightview', label: '🌃 夜景散步', icon: '🌃', badge: '' }
+        ];
+
+        // 第三題：約會禁令單選設定
+        const FORBIDDEN_OPTIONS = [
+            { id: 'no_late', label: '⏰ 遲到', icon: '⏰', badge: '', reply: '收到！【⏰ 嚴禁遲到】警報已設定，系統將強制他提早 15 分鐘抵達集合點 🫡✨' },
+            { id: 'no_phone', label: '📱 一直滑手機', icon: '📱', badge: '', reply: '收到！【📱 禁止一直滑手機】專注模式已啟動，當天他的眼裡只能有妳 👀💕' },
+            { id: 'no_whatever', label: '🤷 說「都可以」', icon: '🤷', badge: '', reply: '收到！已屏蔽他的【🤷「都可以」】敷衍語錄，所有細節都要用心給出提案 💡✨' },
+            { id: 'no_all', label: '🙅‍♂️ 都不行做 ✨', icon: '🙅‍♂️', badge: '最佳旅伴', reply: '最高規格守護啟動！！【🙅‍♂️ 以上通通不行做】已寫入最高指導原則，準時、專心又貼心的最佳旅伴滿分 💯💖' }
+        ];
 
         // DOM 元素參照
-        const displayTitle = document.getElementById('display-title');
-        const displaySubtitle = document.getElementById('display-subtitle');
-        const displaySuccessMsg = document.getElementById('display-success-msg');
+        const askView = document.getElementById('ask-view');
+        const celebrateView = document.getElementById('celebrate-view');
         const yesBtn = document.getElementById('yes-btn');
         const noBtn = document.getElementById('no-btn');
         const teaseHint = document.getElementById('tease-hint');
-        const askView = document.getElementById('ask-view');
-        const celebrateView = document.getElementById('celebrate-view');
-        const activityFeedback = document.getElementById('activity-feedback');
+        const displaySender = document.getElementById('display-sender');
+        const displayTitle = document.getElementById('display-title');
+        const displaySubtitle = document.getElementById('display-subtitle');
+        const headerStatus = document.getElementById('header-status');
+        const chatMessages = document.getElementById('chat-messages');
 
         /**
-         * 2. 解析 URL Query Parameters 並套用文案
+         * 2. 背景漂浮愛心產生器
          */
-        function initFromURL() {
-            const params = new URLSearchParams(window.location.search);
-            const titleParam = params.get('title');
-            const subParam = params.get('sub');
-            const msgParam = params.get('msg');
+        function initFloatingHearts() {
+            const container = document.getElementById('hearts-bg');
+            const heartSymbols = ['❤️', '💖', '💕', '💗', '💓', '🌸'];
+            const count = 18;
 
-            const finalTitle = titleParam ? titleParam : DEFAULT_CONFIG.title;
-            const finalSub = subParam ? subParam : DEFAULT_CONFIG.subtitle;
-            const finalMsg = msgParam ? msgParam : DEFAULT_CONFIG.successMsg;
-
-            applyContent(finalTitle, finalSub, finalMsg);
-
-            // 同步填入設定彈窗輸入框
-            document.getElementById('input-title').value = finalTitle.replace(/\n/g, ' ');
-            document.getElementById('input-subtitle').value = finalSub;
-            document.getElementById('input-success').value = finalMsg;
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'floating-heart';
+                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.fontSize = `${Math.random() * 16 + 14}px`;
+                heart.style.animationDuration = `${Math.random() * 7 + 8}s`;
+                heart.style.animationDelay = `${Math.random() * 8}s`;
+                container.appendChild(heart);
+            }
         }
 
-        function applyContent(title, sub, msg) {
-            // 支援換行顯示
+        /**
+         * 3. 讀取網址參數（支援分享專屬文案）
+         */
+        function loadConfigFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const sender = params.get('sender') || DEFAULT_CONFIG.sender;
+            const title = params.get('title') || DEFAULT_CONFIG.title;
+            const sub = params.get('sub') || DEFAULT_CONFIG.subtitle;
+            const msg = params.get('msg') || DEFAULT_CONFIG.successMsg;
+
+            applyContent(sender, title, sub, msg);
+
+            // 同步填入設定表單
+            document.getElementById('input-sender').value = sender;
+            document.getElementById('input-title').value = title.replace(/\n/g, ' ');
+            document.getElementById('input-subtitle').value = sub;
+            document.getElementById('input-success').value = msg;
+        }
+
+        function applyContent(sender, title, subtitle, successMsg) {
+            displaySender.textContent = sender;
             displayTitle.innerHTML = escapeHTML(title).replace(/\n/g, '<br>');
-            displaySubtitle.textContent = sub;
-            displaySuccessMsg.textContent = msg;
+            displaySubtitle.textContent = subtitle;
+            currentSuccessMsg = successMsg;
         }
 
         function escapeHTML(str) {
@@ -383,30 +493,9 @@
         }
 
         /**
-         * 3. 背景漂浮愛心生成器
+         * 4. 「不要」按鈕閃躲與最終導向「好啊」的核心邏輯
          */
-        function createFloatingHearts() {
-            const container = document.getElementById('hearts-bg');
-            const heartSymbols = ['💖', '💕', '💗', '💓', '🌸', '✨'];
-            const count = 18;
-
-            for (let i = 0; i < count; i++) {
-                const heart = document.createElement('div');
-                heart.className = 'floating-heart';
-                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
-                heart.style.left = `${Math.random() * 100}vw`;
-                heart.style.fontSize = `${Math.random() * 16 + 14}px`;
-                heart.style.animationDuration = `${Math.random() * 8 + 8}s`;
-                heart.style.animationDelay = `${Math.random() * 8}s`;
-                container.appendChild(heart);
-            }
-        }
-
-        /**
-         * 4. 核心防禦機制：讓「不要」按鈕隨機閃躲並逐步變身成「好啊」
-         */
-        function handleNoButtonDodge(e) {
-            // 如果已經變身成「好啊 ❤️」，則直接觸發同意慶祝！
+        function evadeOrConvertNoButton(e) {
             if (isConvertedToYes) {
                 triggerCelebration();
                 return;
@@ -419,201 +508,626 @@
 
             dodgeCount++;
 
-            // 1. 更新按鈕文字
-            const phraseIndex = Math.min(dodgeCount, NO_BTN_PHRASES.length - 1);
-            noBtn.textContent = NO_BTN_PHRASES[phraseIndex];
+            // 切換小熊為委屈眼淚表情
+            document.getElementById('bear-eyes-normal').classList.add('hidden');
+            document.getElementById('bear-eyes-plead').classList.remove('hidden');
+            document.getElementById('bear-mouth').setAttribute('d', 'M93 121Q100 115 107 121');
 
-            // 2. 顯示趣味提示小字
-            const hintIndex = Math.min(dodgeCount - 1, TEASE_HINTS.length - 1);
-            teaseHint.textContent = TEASE_HINTS[hintIndex];
-            teaseHint.style.opacity = '1';
+            // 顯示趣味提示
+            teaseHint.textContent = TEASE_HINTS[(dodgeCount - 1) % TEASE_HINTS.length];
+            teaseHint.classList.remove('opacity-0');
 
-            // 3. 讓「好啊 ❤️」按鈕逐漸變大、存在感更強
-            yesScale = Math.min(yesScale + 0.12, 1.85);
+            // 每次嘗試拒絕，「好啊」按鈕都會變大一點
+            yesScale = Math.min(1.45, 1 + dodgeCount * 0.07);
             yesBtn.style.transform = `scale(${yesScale})`;
 
-            // 4. 檢查是否達到最終階段（直接變成「好啊 ❤️」）
-            if (dodgeCount >= NO_BTN_PHRASES.length - 1) {
-                isConvertedToYes = true;
-                noBtn.style.position = 'static';
-                noBtn.className = "z-30 px-7 py-3.5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 text-white font-bold text-lg shadow-lg transform scale-110 transition-all duration-300 cursor-pointer";
-                teaseHint.textContent = "系統已自動修正選項，現在兩個都是好啊囉！🥰";
+            // 當閃躲達 6 次後，直接將「不要」按鈕變身成「好啊 ❤️」
+            if (dodgeCount >= 6) {
+                convertNoButtonToYes();
                 return;
             }
 
-            // 5. 計算螢幕可視範圍內的安全隨機座標，確保不超出手機或電腦視窗
-            // 第一次觸發時將按鈕設為 fixed 定位，使其能在全螢幕自由閃躲
-            if (noBtn.style.position !== 'fixed') {
-                const rect = noBtn.getBoundingClientRect();
-                noBtn.style.position = 'fixed';
-                noBtn.style.left = `${rect.left}px`;
-                noBtn.style.top = `${rect.top}px`;
-            }
+            // 更新按鈕文字
+            noBtn.textContent = NO_BTN_PHRASES[Math.min(dodgeCount, NO_BTN_PHRASES.length - 1)];
 
-            // 強制重繪後計算新位置
-            requestAnimationFrame(() => {
-                const viewportWidth = window.innerWidth;
-                const viewportHeight = window.innerHeight;
-                const btnRect = noBtn.getBoundingClientRect();
-                const padding = 20; // 距離螢幕邊緣的安全邊距
+            // 計算安全可視範圍內的隨機新座標（避免超出螢幕或擋住正中央）
+            noBtn.style.position = 'fixed';
+            const btnRect = noBtn.getBoundingClientRect();
+            const btnWidth = btnRect.width || 120;
+            const btnHeight = btnRect.height || 48;
+            const padding = 20;
 
-                const maxLeft = Math.max(padding, viewportWidth - btnRect.width - padding);
-                const maxTop = Math.max(padding, viewportHeight - btnRect.height - padding);
+            const maxX = Math.max(padding, window.innerWidth - btnWidth - padding);
+            const maxY = Math.max(padding, window.innerHeight - btnHeight - padding);
 
-                let newLeft, newTop;
-                let attempts = 0;
-                const yesRect = yesBtn.getBoundingClientRect();
+            let newX, newY;
+            let attempts = 0;
+            const yesRect = yesBtn.getBoundingClientRect();
 
-                // 盡量避免新位置與「好啊」按鈕重疊
-                do {
-                    newLeft = Math.floor(Math.random() * (maxLeft - padding + 1)) + padding;
-                    newTop = Math.floor(Math.random() * (maxTop - padding + 1)) + padding;
-                    attempts++;
-                } while (
-                    attempts < 15 &&
-                    newLeft < yesRect.right + 15 &&
-                    newLeft + btnRect.width > yesRect.left - 15 &&
-                    newTop < yesRect.bottom + 15 &&
-                    newTop + btnRect.height > yesRect.top - 15
-                );
+            do {
+                newX = Math.floor(Math.random() * (maxX - padding)) + padding;
+                newY = Math.floor(Math.random() * (maxY - padding)) + padding;
+                attempts++;
+            } while (
+                attempts < 15 &&
+                Math.abs(newX - yesRect.left) < yesRect.width + 20 &&
+                Math.abs(newY - yesRect.top) < yesRect.height + 20
+            );
 
-                noBtn.style.left = `${newLeft}px`;
-                noBtn.style.top = `${newTop}px`;
-            });
+            noBtn.style.left = `${newX}px`;
+            noBtn.style.top = `${newY}px`;
+            noBtn.style.transform = `rotate(${(Math.random() - 0.5) * 16}deg)`;
         }
 
-        // 監聽電腦版滑鼠靠近 (mouseover) 與手機版觸控點擊 (touchstart / click)
-        noBtn.addEventListener('mouseover', (e) => {
-            // 僅在非觸控裝置或滑鼠懸停時觸發閃躲
+        function convertNoButtonToYes() {
+            isConvertedToYes = true;
+            noBtn.style.position = 'static';
+            noBtn.style.transform = 'scale(1.05)';
+            noBtn.textContent = "好啊 ❤️";
+            noBtn.className = "yes-btn-glow z-30 px-8 py-3.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold text-lg sm:text-xl shadow-lg cursor-pointer transition-all duration-300";
+            teaseHint.textContent = "系統已自動幫妳把選項修正為「好啊」囉！快點下去吧 💖";
+        }
+
+        // 監聽電腦端滑鼠靠近與手機端觸控/點擊事件
+        noBtn.addEventListener('mouseenter', () => {
+            if (window.matchMedia('(hover: hover)').matches && !isConvertedToYes) {
+                evadeOrConvertNoButton();
+            }
+        });
+        noBtn.addEventListener('touchstart', (e) => {
             if (!isConvertedToYes) {
-                handleNoButtonDodge(e);
+                evadeOrConvertNoButton(e);
+            }
+        }, { passive: false });
+        noBtn.addEventListener('click', (e) => {
+            if (!isConvertedToYes) {
+                evadeOrConvertNoButton(e);
+            } else {
+                triggerCelebration();
             }
         });
 
-        noBtn.addEventListener('touchstart', (e) => {
-            if (!isConvertedToYes) {
-                handleNoButtonDodge(e);
-            }
-        }, { passive: false });
-
-        noBtn.addEventListener('click', (e) => {
-            if (isConvertedToYes) {
-                triggerCelebration();
-            } else {
-                handleNoButtonDodge(e);
+        // 視窗縮放時確保閃躲按鈕不會跑出畫面外
+        window.addEventListener('resize', () => {
+            if (noBtn.style.position === 'fixed' && !isConvertedToYes) {
+                const rect = noBtn.getBoundingClientRect();
+                const maxX = window.innerWidth - rect.width - 16;
+                const maxY = window.innerHeight - rect.height - 16;
+                if (rect.left > maxX) noBtn.style.left = `${Math.max(16, maxX)}px`;
+                if (rect.top > maxY) noBtn.style.top = `${Math.max(16, maxY)}px`;
             }
         });
 
         /**
-         * 5. 點擊「好啊 ❤️」後的慶祝畫面與特效
+         * 5. 點擊「好啊」後的慶祝畫面與彩帶特效
          */
-        yesBtn.addEventListener('click', triggerCelebration);
+        function launchConfetti() {
+            if (typeof confetti !== 'function') return;
+
+            confetti({
+                particleCount: 80,
+                spread: 75,
+                origin: { y: 0.65 },
+                colors: ['#f43f5e', '#ec4899', '#d946ef', '#fda4af', '#fbbf24']
+            });
+
+            setTimeout(() => {
+                confetti({
+                    particleCount: 45,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.7 },
+                    colors: ['#f43f5e', '#fb7185', '#c084fc']
+                });
+                confetti({
+                    particleCount: 45,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.7 },
+                    colors: ['#f43f5e', '#fb7185', '#c084fc']
+                });
+            }, 300);
+        }
 
         function triggerCelebration() {
-            // 隱藏逃跑中的按鈕
             noBtn.style.display = 'none';
-
-            // 切換畫面
             askView.classList.add('hidden');
             celebrateView.classList.remove('hidden');
             celebrateView.classList.add('flex');
 
-            // 噴發彩帶與愛心特效
             launchConfetti();
+            startChatSequence();
         }
 
-        function launchConfetti() {
-            if (typeof confetti !== 'function') return;
-
-            const duration = 3000;
-            const end = Date.now() + duration;
-            const colors = ['#f43f5e', '#fb7185', '#fda4af', '#f472b6', '#fbbf24'];
-
-            // 初始大噴發
-            confetti({
-                particleCount: 80,
-                spread: 80,
-                origin: { y: 0.6 },
-                colors: colors
-            });
-
-            // 持續兩側噴發
-            (function frame() {
-                confetti({
-                    particleCount: 4,
-                    angle: 60,
-                    spread: 55,
-                    origin: { x: 0 },
-                    colors: colors
-                });
-                confetti({
-                    particleCount: 4,
-                    angle: 120,
-                    spread: 55,
-                    origin: { x: 1 },
-                    colors: colors
-                });
-
-                if (Date.now() < end) {
-                    requestAnimationFrame(frame);
-                }
-            }());
-        }
+        yesBtn.addEventListener('click', triggerCelebration);
 
         /**
-         * 6. 慶祝畫面互動行程小卡選擇
+         * 6. AI 約會專屬助理聊天室動態序列與氣泡渲染
          */
-        const activityCards = document.querySelectorAll('.activity-card');
-        activityCards.forEach(card => {
-            card.addEventListener('click', () => {
-                const activity = card.getAttribute('data-activity');
-                if (selectedActivities.has(activity)) {
-                    selectedActivities.delete(activity);
-                    card.classList.remove('selected');
-                } else {
-                    selectedActivities.add(activity);
-                    card.classList.add('selected');
-                    // 每次選中給予小愛心彩帶驚喜
-                    if (typeof confetti === 'function') {
-                        confetti({
-                            particleCount: 18,
-                            spread: 45,
-                            origin: { y: 0.7 },
-                            colors: ['#f43f5e', '#fb7185']
-                        });
-                    }
-                }
+        function getCurrentTimeStr() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            return `${hours}:${mins}`;
+        }
 
-                if (selectedActivities.size > 0) {
-                    activityFeedback.textContent = `收到！已將「${Array.from(selectedActivities).join('、')}」加入約會行程表 📝`;
-                } else {
-                    activityFeedback.textContent = '';
+        function scrollToChatBottom() {
+            requestAnimationFrame(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+        }
+
+        function clearChatTimers() {
+            chatTimers.forEach(t => clearTimeout(t));
+            chatTimers = [];
+        }
+
+        // 右側氣泡（女生發送）
+        function appendRightBubble(text) {
+            const timeStr = getCurrentTimeStr();
+            const row = document.createElement('div');
+            row.className = 'flex items-end justify-end gap-1.5 chat-bubble-anim';
+            row.innerHTML = `
+                <div class="flex flex-col items-end text-[10px] text-stone-400 leading-tight shrink-0 mb-0.5">
+                    <span class="text-rose-400 font-bold">已讀</span>
+                    <span>${timeStr}</span>
+                </div>
+                <div class="max-w-[75%] px-3.5 py-2.5 rounded-2xl rounded-br-xs bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs sm:text-sm font-medium shadow-xs break-words">
+                    ${escapeHTML(text)}
+                </div>
+            `;
+            chatMessages.appendChild(row);
+            scrollToChatBottom();
+        }
+
+        // 左側氣泡（AI 助理發送）
+        function appendLeftBubble(content, isHTML = false) {
+            const timeStr = getCurrentTimeStr();
+            const row = document.createElement('div');
+            row.className = 'flex items-end justify-start gap-2 chat-bubble-anim';
+            const innerContent = isHTML
+                ? content
+                : `<div class="max-w-[78%] px-3.5 py-2.5 rounded-2xl rounded-bl-xs bg-white text-stone-700 text-xs sm:text-sm font-medium shadow-xs border border-pink-100/80 break-words leading-relaxed">${escapeHTML(content)}</div>`;
+
+            row.innerHTML = `
+                <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-rose-500 via-fuchsia-500 to-indigo-500 flex items-center justify-center text-white text-xs shrink-0 mb-0.5 shadow-2xs">
+                    ✨
+                </div>
+                ${innerContent}
+                <span class="text-[10px] text-stone-400 shrink-0 mb-0.5">${timeStr}</span>
+            `;
+            chatMessages.appendChild(row);
+            scrollToChatBottom();
+        }
+
+        // 顯示「AI 正在輸入中...」動態氣泡
+        function showTypingIndicator() {
+            removeTypingIndicator();
+            headerStatus.textContent = "AI 正在分析並輸入回覆...";
+            headerStatus.classList.remove('text-emerald-600');
+            headerStatus.classList.add('text-fuchsia-500');
+
+            const typingRow = document.createElement('div');
+            typingRow.id = 'ai-typing-indicator';
+            typingRow.className = 'flex items-end justify-start gap-2 chat-bubble-anim';
+            typingRow.innerHTML = `
+                <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-rose-500 via-fuchsia-500 to-indigo-500 flex items-center justify-center text-white text-xs shrink-0 mb-0.5">
+                    ✨
+                </div>
+                <div class="px-4 py-3 rounded-2xl rounded-bl-xs bg-white border border-pink-100 shadow-2xs flex items-center gap-1.5">
+                    <span class="typing-dot w-1.5 h-1.5 rounded-full bg-fuchsia-400"></span>
+                    <span class="typing-dot w-1.5 h-1.5 rounded-full bg-pink-400"></span>
+                    <span class="typing-dot w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                </div>
+            `;
+            chatMessages.appendChild(typingRow);
+            scrollToChatBottom();
+        }
+
+        function removeTypingIndicator() {
+            const existing = document.getElementById('ai-typing-indicator');
+            if (existing) existing.remove();
+            headerStatus.textContent = "AI 專屬助理・在線為您安排";
+            headerStatus.classList.remove('text-fuchsia-500');
+            headerStatus.classList.add('text-emerald-600');
+        }
+
+        // 初始 AI 助理對話開場序列 -> 進入第一題（時間單選）
+        function startChatSequence() {
+            clearChatTimers();
+            selectedTime = null;
+            selectedActivities = [];
+            selectedForbidden = null;
+            customNotes = [];
+
+            chatMessages.innerHTML = `
+                <div class="flex justify-center my-1">
+                    <span class="text-[10px] bg-white/80 text-fuchsia-500 px-3 py-0.5 rounded-full font-bold border border-pink-100 shadow-2xs">
+                        🤖 AI 專屬約會排程系統已連線
+                    </span>
+                </div>
+            `;
+
+            appendRightBubble("好啊 ❤️");
+
+            chatTimers.push(setTimeout(() => showTypingIndicator(), 350));
+            chatTimers.push(setTimeout(() => {
+                removeTypingIndicator();
+                appendLeftBubble("太棒啦！！系統已偵測到妳的答應訊號 🎉 歡迎啟動【AI 約會專屬排程助理】✨");
+            }, 1250));
+
+            chatTimers.push(setTimeout(() => showTypingIndicator(), 1650));
+            chatTimers.push(setTimeout(() => {
+                removeTypingIndicator();
+                appendLeftBubble("Step 1/3 📅 請問這週末哪個時段最方便約會呢？（單選）");
+                appendSingleChoiceCard('time', 'Step 1/3 • 選擇約會時段（單選）', TIME_OPTIONS, handleTimeSelect);
+            }, 2500));
+        }
+
+        // 單選卡片元件（用於 Step 1 與 Step 3）
+        function appendSingleChoiceCard(groupKey, headerLabel, options, onSelectCallback) {
+            const cardWrapper = document.createElement('div');
+            cardWrapper.className = 'pl-9 pr-1 chat-bubble-anim';
+
+            const buttonsHTML = options.map(opt => `
+                <button type="button" data-group="${groupKey}" data-id="${opt.id}"
+                    class="single-opt-btn relative flex items-center justify-between px-3 py-2.5 rounded-xl bg-rose-50/70 hover:bg-rose-100/90 border border-pink-200/80 text-stone-700 font-bold text-xs transition-all active:scale-95 cursor-pointer text-left">
+                    <span class="truncate">${escapeHTML(opt.label)}</span>
+                    ${opt.badge ? `<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white font-black shrink-0">${escapeHTML(opt.badge)}</span>` : ''}
+                </button>
+            `).join('');
+
+            cardWrapper.innerHTML = `
+                <div class="ai-bubble-card rounded-2xl p-3 shadow-xs">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-black text-fuchsia-600">${escapeHTML(headerLabel)}</span>
+                        <span class="status-pill text-[10px] px-2 py-0.5 rounded-full bg-pink-100 text-rose-500 font-bold">單選</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${buttonsHTML}
+                    </div>
+                </div>
+            `;
+
+            chatMessages.appendChild(cardWrapper);
+            scrollToChatBottom();
+
+            const btns = cardWrapper.querySelectorAll('.single-opt-btn');
+            const statusPill = cardWrapper.querySelector('.status-pill');
+
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (cardWrapper.dataset.locked === 'true') return;
+                    cardWrapper.dataset.locked = 'true';
+
+                    const chosenId = btn.dataset.id;
+                    const chosenOpt = options.find(o => o.id === chosenId);
+
+                    statusPill.textContent = '已鎖定 ✓';
+                    statusPill.className = 'status-pill text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold';
+
+                    btns.forEach(b => {
+                        b.disabled = true;
+                        b.classList.remove('cursor-pointer', 'hover:bg-rose-100/90');
+                        if (b.dataset.id === chosenId) {
+                            b.className = 'single-opt-btn relative flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white font-black text-xs shadow-sm ring-2 ring-rose-300 text-left';
+                        } else {
+                            b.className = 'single-opt-btn relative flex items-center justify-between px-3 py-2.5 rounded-xl bg-stone-100/80 border border-stone-200/60 text-stone-400 font-medium text-xs opacity-50 text-left';
+                        }
+                    });
+
+                    if (chosenOpt && typeof onSelectCallback === 'function') {
+                        onSelectCallback(chosenOpt);
+                    }
+                });
+            });
+        }
+
+        // 第一題完成回呼 -> 進入第二題（Step 2/3 行程複選）
+        function handleTimeSelect(opt) {
+            selectedTime = opt.label;
+            appendRightBubble(`我選「${opt.label}」！`);
+
+            chatTimers.push(setTimeout(() => showTypingIndicator(), 300));
+            chatTimers.push(setTimeout(() => {
+                removeTypingIndicator();
+                appendLeftBubble(opt.reply);
+            }, 1150));
+
+            chatTimers.push(setTimeout(() => showTypingIndicator(), 1550));
+            chatTimers.push(setTimeout(() => {
+                removeTypingIndicator();
+                appendLeftBubble("Step 2/3 🎯 收到！那這趟約會想怎麼安排呢？（可複選多個行程喔 ✨）");
+                appendMultiChoiceCard('activity', 'Step 2/3 • 選擇精選行程（可複選）', ACTIVITY_OPTIONS, handleActivitiesConfirm);
+            }, 2400));
+        }
+
+        // 第二題：複選卡片元件
+        function appendMultiChoiceCard(groupKey, headerLabel, options, onConfirmCallback) {
+            const cardWrapper = document.createElement('div');
+            cardWrapper.className = 'pl-9 pr-1 chat-bubble-anim';
+
+            const buttonsHTML = options.map(opt => `
+                <button type="button" data-group="${groupKey}" data-id="${opt.id}" data-selected="false"
+                    class="multi-opt-btn relative flex items-center justify-between px-3 py-2.5 rounded-xl bg-rose-50/70 hover:bg-rose-100/90 border border-pink-200/80 text-stone-700 font-bold text-xs transition-all active:scale-95 cursor-pointer text-left">
+                    <span class="truncate">${escapeHTML(opt.label)}</span>
+                    <span class="check-indicator ml-1 text-[11px] font-black text-rose-400 shrink-0">＋</span>
+                </button>
+            `).join('');
+
+            cardWrapper.innerHTML = `
+                <div class="ai-bubble-card rounded-2xl p-3 shadow-xs">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-black text-fuchsia-600">${escapeHTML(headerLabel)}</span>
+                        <span class="status-pill text-[10px] px-2 py-0.5 rounded-full bg-pink-100 text-rose-500 font-bold">可多選</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mb-2.5">
+                        ${buttonsHTML}
+                    </div>
+                    <button type="button" disabled
+                        class="confirm-multi-btn w-full py-2 px-3 rounded-xl bg-stone-200 text-stone-400 font-bold text-xs transition-all cursor-not-allowed">
+                        請至少選擇 1 項行程
+                    </button>
+                </div>
+            `;
+
+            chatMessages.appendChild(cardWrapper);
+            scrollToChatBottom();
+
+            const btns = cardWrapper.querySelectorAll('.multi-opt-btn');
+            const confirmBtn = cardWrapper.querySelector('.confirm-multi-btn');
+            const statusPill = cardWrapper.querySelector('.status-pill');
+
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (cardWrapper.dataset.locked === 'true') return;
+
+                    const isSelected = btn.dataset.selected === 'true';
+                    const indicator = btn.querySelector('.check-indicator');
+
+                    if (!isSelected) {
+                        btn.dataset.selected = 'true';
+                        btn.className = 'multi-opt-btn relative flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white font-black text-xs shadow-sm ring-2 ring-rose-300 transition-all active:scale-95 cursor-pointer text-left';
+                        indicator.textContent = '✓';
+                        indicator.className = 'check-indicator ml-1 text-[11px] font-black text-white shrink-0';
+                    } else {
+                        btn.dataset.selected = 'false';
+                        btn.className = 'multi-opt-btn relative flex items-center justify-between px-3 py-2.5 rounded-xl bg-rose-50/70 hover:bg-rose-100/90 border border-pink-200/80 text-stone-700 font-bold text-xs transition-all active:scale-95 cursor-pointer text-left';
+                        indicator.textContent = '＋';
+                        indicator.className = 'check-indicator ml-1 text-[11px] font-black text-rose-400 shrink-0';
+                    }
+
+                    const selectedCount = Array.from(btns).filter(b => b.dataset.selected === 'true').length;
+                    if (selectedCount > 0) {
+                        confirmBtn.disabled = false;
+                        confirmBtn.textContent = `確認送出已選行程（已選 ${selectedCount} 項）✨`;
+                        confirmBtn.className = 'confirm-multi-btn w-full py-2 px-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 hover:opacity-95 text-white font-bold text-xs shadow-sm active:scale-98 transition-all cursor-pointer';
+                    } else {
+                        confirmBtn.disabled = true;
+                        confirmBtn.textContent = '請至少選擇 1 項行程';
+                        confirmBtn.className = 'confirm-multi-btn w-full py-2 px-3 rounded-xl bg-stone-200 text-stone-400 font-bold text-xs transition-all cursor-not-allowed';
+                    }
+                });
+            });
+
+            confirmBtn.addEventListener('click', () => {
+                if (cardWrapper.dataset.locked === 'true') return;
+                const chosenBtns = Array.from(btns).filter(b => b.dataset.selected === 'true');
+                if (chosenBtns.length === 0) return;
+
+                cardWrapper.dataset.locked = 'true';
+                statusPill.textContent = `已鎖定 ${chosenBtns.length} 項 ✓`;
+                statusPill.className = 'status-pill text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold';
+
+                btns.forEach(b => {
+                    b.disabled = true;
+                    b.classList.remove('cursor-pointer', 'hover:bg-rose-100/90');
+                    if (b.dataset.selected !== 'true') {
+                        b.className = 'multi-opt-btn relative flex items-center justify-between px-3 py-2.5 rounded-xl bg-stone-100/80 border border-stone-200/60 text-stone-400 font-medium text-xs opacity-50 text-left';
+                    }
+                });
+
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = '行程已確認 ✓';
+                confirmBtn.className = 'confirm-multi-btn w-full py-1.5 px-3 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 font-bold text-xs';
+
+                const chosenOpts = chosenBtns.map(b => options.find(o => o.id === b.dataset.id)).filter(Boolean);
+                if (typeof onConfirmCallback === 'function') {
+                    onConfirmCallback(chosenOpts);
                 }
             });
+        }
+
+        // 第二題完成回呼 -> 進入第三題（Step 3/3 約會禁令單選）
+        function handleActivitiesConfirm(chosenOpts) {
+            selectedActivities = chosenOpts.map(o => o.label);
+            const joinedLabels = selectedActivities.join('、');
+            appendRightBubble(`我想選「${joinedLabels}」！`);
+
+            const aiReplyText = chosenOpts.length > 1
+                ? `太棒的組合了！【${joinedLabels}】全部排進行程表，豐富又充實的完美路線已生成 ✨`
+                : `收到！已將【${joinedLabels}】列入最高優先級，保證讓妳擁有超棒的體驗 😋✨`;
+
+            chatTimers.push(setTimeout(() => showTypingIndicator(), 300));
+            chatTimers.push(setTimeout(() => {
+                removeTypingIndicator();
+                appendLeftBubble(aiReplyText);
+            }, 1150));
+
+            chatTimers.push(setTimeout(() => showTypingIndicator(), 1550));
+            chatTimers.push(setTimeout(() => {
+                removeTypingIndicator();
+                appendLeftBubble("Step 3/3 🚫 最後一題！約會期間「他」絕對不能做什麼？（單選）");
+                appendSingleChoiceCard('forbidden', 'Step 3/3 • 設定約會禁令（單選）', FORBIDDEN_OPTIONS, handleForbiddenSelect);
+            }, 2400));
+        }
+
+        // 第三題完成回呼 -> 產生最終「✨ AI 約會排程確認單」
+        function handleForbiddenSelect(opt) {
+            selectedForbidden = opt.label;
+            appendRightBubble(`約會期間禁止「${opt.label}」！`);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 45,
+                    spread: 70,
+                    origin: { y: 0.65 },
+                    colors: ['#f43f5e', '#d946ef', '#fbbf24']
+                });
+            }
+
+            chatTimers.push(setTimeout(() => showTypingIndicator(), 300));
+            chatTimers.push(setTimeout(() => {
+                removeTypingIndicator();
+                appendLeftBubble(opt.reply);
+            }, 1150));
+
+            chatTimers.push(setTimeout(() => showTypingIndicator(), 1550));
+            chatTimers.push(setTimeout(() => {
+                removeTypingIndicator();
+                appendDateTicketBubble();
+            }, 2350));
+        }
+
+        // 在聊天室內生成「✨ AI 約會排程確認單」卡片
+        function appendDateTicketBubble() {
+            const oldTicket = document.getElementById('date-ticket-bubble');
+            if (oldTicket) oldTicket.parentElement.remove();
+
+            const timeDisplay = selectedTime || '待確認';
+            const activityDisplay = selectedActivities.length > 0 ? selectedActivities.join(' + ') : '待確認';
+            const forbiddenDisplay = selectedForbidden || '待確認';
+            const noteDisplay = customNotes.length > 0 ? customNotes.join(' / ') : currentSuccessMsg;
+
+            const ticketHTML = `
+                <div id="date-ticket-bubble" class="w-full max-w-[86%] ai-bubble-card ai-glow rounded-2xl p-3.5 text-left">
+                    <div class="flex items-center justify-between border-b border-dashed border-fuchsia-200 pb-2 mb-2.5">
+                        <span class="text-xs font-black bg-gradient-to-r from-rose-600 to-fuchsia-600 bg-clip-text text-transparent">
+                            ✨ AI 約會排程確認單
+                        </span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white font-bold shadow-2xs">
+                            已自動歸檔
+                        </span>
+                    </div>
+                    <div class="space-y-1.5 text-xs text-stone-700">
+                        <div class="flex items-center justify-between gap-2 bg-rose-50/70 px-2.5 py-1.5 rounded-lg">
+                            <span class="font-bold text-stone-500 shrink-0">📅 約會時間</span>
+                            <span class="font-black text-rose-600 text-right">${escapeHTML(timeDisplay)}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-purple-50/70 px-2.5 py-1.5 rounded-lg">
+                            <span class="font-bold text-stone-500 shrink-0">🎯 精選行程</span>
+                            <span class="font-black text-fuchsia-600 text-right">${escapeHTML(activityDisplay)}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-red-50/80 px-2.5 py-1.5 rounded-lg">
+                            <span class="font-bold text-stone-500 shrink-0">🚫 約會禁令</span>
+                            <span class="font-black text-red-600 text-right">${escapeHTML(forbiddenDisplay)}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-amber-50/80 px-2.5 py-1.5 rounded-lg">
+                            <span class="font-bold text-stone-500 shrink-0">💖 幸福指數</span>
+                            <span class="font-black text-amber-600 text-right">100% 滿分匹配</span>
+                        </div>
+                        <div class="pt-1 px-0.5 text-[11px] text-stone-600 leading-relaxed break-words">
+                            <span class="font-bold text-rose-500">AI 備註：</span>${escapeHTML(noteDisplay)}
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2">
+                        <button type="button" onclick="document.getElementById('copy-reply-btn').click()"
+                            class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 hover:opacity-95 active:scale-95 text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1">
+                            <span>📋 一鍵複製回覆傳給他</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('reset-chat-btn').click()"
+                            class="py-2 px-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-600 text-[11px] font-bold transition-all cursor-pointer shrink-0">
+                            重新選擇
+                        </button>
+                    </div>
+                </div>
+            `;
+            appendLeftBubble(ticketHTML, true);
+        }
+
+        // 底部聊天室自由輸入框送出事件
+        const chatInputForm = document.getElementById('chat-input-form');
+        const chatTextInput = document.getElementById('chat-text-input');
+
+        chatInputForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = chatTextInput.value.trim();
+            if (!text) return;
+
+            customNotes.push(text);
+            chatTextInput.value = '';
+            appendRightBubble(text);
+
+            setTimeout(() => showTypingIndicator(), 300);
+            setTimeout(() => {
+                removeTypingIndicator();
+                if (!selectedTime) {
+                    appendLeftBubble(`已紀錄備註「${text}」✨ 請先在上方【Step 1/3】點選您方便的約會時段喔！`);
+                } else if (selectedActivities.length === 0) {
+                    appendLeftBubble(`已紀錄備註「${text}」✨ 接著請在上方【Step 2/3】勾選想去的行程並按下確認吧！`);
+                } else if (!selectedForbidden) {
+                    appendLeftBubble(`已紀錄備註「${text}」✨ 最後請在上方【Step 3/3】選擇約會禁令喔！`);
+                } else {
+                    appendLeftBubble(`已為您將備註「${text}」同步寫入 AI 約會排程確認單囉 💕`);
+                    appendDateTicketBubble();
+                }
+            }, 950);
         });
 
         /**
-         * 7. 一鍵複製回覆訊息給邀請人（相容 iFrame 環境的 execCommand）
+         * 8. 一鍵複製回覆訊息與重選、撒花控制
          */
         const copyReplyBtn = document.getElementById('copy-reply-btn');
         const copyReplyToast = document.getElementById('copy-reply-toast');
+        const replayConfettiBtn = document.getElementById('replay-confetti-btn');
+        const resetChatBtn = document.getElementById('reset-chat-btn');
 
         copyReplyBtn.addEventListener('click', () => {
-            let replyText = "好啊！這週末一起去約會吧 ❤️✨";
-            if (selectedActivities.size > 0) {
-                replyText += `\n我想去：${Array.from(selectedActivities).join('、')} 🥰`;
-            }
+            const timePart = selectedTime ? `📅 時間：【${selectedTime}】` : `📅 時間：這週末都可以～`;
+            const activityPart = selectedActivities.length > 0 ? `🎯 行程：【${selectedActivities.join(' + ')}】` : `🎯 行程：交給你安排 💕`;
+            const forbiddenPart = selectedForbidden ? `\n🚫 約會禁令：【${selectedForbidden}】` : '';
+            const notePart = customNotes.length > 0 ? `\n💬 補充備註：${customNotes.join('、')}` : '';
 
-            copyTextToClipboard(replyText, () => {
-                copyReplyToast.style.opacity = '1';
-                setTimeout(() => {
-                    copyReplyToast.style.opacity = '0';
-                }, 3000);
+            const replyMessage = `好啊 ❤️ 我答應跟你去約會囉！\n${timePart}\n${activityPart}${forbiddenPart}${notePart}\n期待這週末見面～ ✨`;
+
+            copyTextFallback(replyMessage, () => {
+                copyReplyToast.classList.remove('hidden');
+                setTimeout(() => copyReplyToast.classList.add('hidden'), 3200);
             });
         });
 
+        replayConfettiBtn.addEventListener('click', () => {
+            launchConfetti();
+        });
+
+        resetChatBtn.addEventListener('click', () => {
+            startChatSequence();
+        });
+
         /**
-         * 8. 自訂內容與產生專屬分享連結 Modal 邏輯
+         * 9. 兼容 iframe 的安全剪貼簿複製函式
+         */
+        function copyTextFallback(text, onSuccess) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            textArea.style.top = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful && onSuccess) onSuccess();
+            } catch (err) {
+                console.error('複製失敗:', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        /**
+         * 10. 自訂設定與專屬分享連結產生器
          */
         const settingsModal = document.getElementById('settings-modal');
         const openSettingsBtn = document.getElementById('open-settings-btn');
@@ -632,7 +1146,6 @@
             settingsModal.classList.remove('flex');
         });
 
-        // 點擊 Modal 外部背景關閉
         settingsModal.addEventListener('click', (e) => {
             if (e.target === settingsModal) {
                 settingsModal.classList.add('hidden');
@@ -640,89 +1153,51 @@
             }
         });
 
-        function getCustomValues() {
+        applyPreviewBtn.addEventListener('click', () => {
+            const senderVal = document.getElementById('input-sender').value.trim() || DEFAULT_CONFIG.sender;
             const titleVal = document.getElementById('input-title').value.trim() || DEFAULT_CONFIG.title;
             const subVal = document.getElementById('input-subtitle').value.trim() || DEFAULT_CONFIG.subtitle;
-            const successVal = document.getElementById('input-success').value.trim() || DEFAULT_CONFIG.successMsg;
-            return { titleVal, subVal, successVal };
-        }
+            const msgVal = document.getElementById('input-success').value.trim() || DEFAULT_CONFIG.successMsg;
 
-        // 套用預覽
-        applyPreviewBtn.addEventListener('click', () => {
-            const { titleVal, subVal, successVal } = getCustomValues();
-            applyContent(titleVal, subVal, successVal);
-            
-            // 重置互動狀態方便重新測試
-            dodgeCount = 0;
-            yesScale = 1;
-            isConvertedToYes = false;
-            yesBtn.style.transform = 'scale(1)';
-            noBtn.style.display = 'inline-block';
-            noBtn.style.position = 'static';
-            noBtn.className = "z-30 px-6 py-3 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-500 font-bold text-base sm:text-lg border border-stone-200 shadow-sm cursor-pointer whitespace-nowrap";
-            noBtn.textContent = NO_BTN_PHRASES[0];
-            teaseHint.style.opacity = '0';
+            applyContent(senderVal, titleVal, subVal, msgVal);
 
-            celebrateView.classList.add('hidden');
-            celebrateView.classList.remove('flex');
-            askView.classList.remove('hidden');
+            if (!celebrateView.classList.contains('hidden') && selectedTime && selectedActivities.length > 0 && selectedForbidden) {
+                appendDateTicketBubble();
+            }
 
             settingsModal.classList.add('hidden');
             settingsModal.classList.remove('flex');
         });
 
-        // 產生帶 Query Parameters 的網址並複製
         copyShareLinkBtn.addEventListener('click', () => {
-            const { titleVal, subVal, successVal } = getCustomValues();
-            applyContent(titleVal, subVal, successVal);
+            const senderVal = document.getElementById('input-sender').value.trim();
+            const titleVal = document.getElementById('input-title').value.trim();
+            const subVal = document.getElementById('input-subtitle').value.trim();
+            const msgVal = document.getElementById('input-success').value.trim();
 
             const url = new URL(window.location.href.split('?')[0]);
-            url.searchParams.set('title', titleVal);
-            url.searchParams.set('sub', subVal);
-            url.searchParams.set('msg', successVal);
+            if (senderVal) url.searchParams.set('sender', senderVal);
+            if (titleVal) url.searchParams.set('title', titleVal);
+            if (subVal) url.searchParams.set('sub', subVal);
+            if (msgVal) url.searchParams.set('msg', msgVal);
 
-            copyTextToClipboard(url.toString(), () => {
-                shareLinkFeedback.style.opacity = '1';
-                setTimeout(() => {
-                    shareLinkFeedback.style.opacity = '0';
-                }, 3500);
+            applyContent(
+                senderVal || DEFAULT_CONFIG.sender,
+                titleVal || DEFAULT_CONFIG.title,
+                subVal || DEFAULT_CONFIG.subtitle,
+                msgVal || DEFAULT_CONFIG.successMsg
+            );
+
+            copyTextFallback(url.toString(), () => {
+                shareLinkFeedback.classList.remove('opacity-0');
+                setTimeout(() => shareLinkFeedback.classList.add('opacity-0'), 3000);
             });
         });
 
-        // 通用剪貼簿複製函式（使用 textarea + execCommand 相容所有環境）
-        function copyTextToClipboard(text, callback) {
-            const textArea = document.createElement("textarea");
-            textArea.value = text;
-            textArea.style.position = "fixed";
-            textArea.style.left = "-9999px";
-            textArea.style.top = "0";
-            document.body.appendChild(textArea);
-            textArea.focus();
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                if (callback) callback();
-            } catch (err) {
-                console.error('複製失敗:', err);
-            }
-            document.body.removeChild(textArea);
-        }
-
-        // 視窗縮放時確保閃躲中的按鈕不會跑出畫面外
-        window.addEventListener('resize', () => {
-            if (noBtn.style.position === 'fixed' && !isConvertedToYes) {
-                const rect = noBtn.getBoundingClientRect();
-                const maxLeft = window.innerWidth - rect.width - 20;
-                const maxTop = window.innerHeight - rect.height - 20;
-                if (rect.left > maxLeft) noBtn.style.left = `${Math.max(20, maxLeft)}px`;
-                if (rect.top > maxTop) noBtn.style.top = `${Math.max(20, maxTop)}px`;
-            }
-        });
-
-        // 初始化執行
+        // 頁面載入完成初始化
         window.addEventListener('DOMContentLoaded', () => {
-            initFromURL();
-            createFloatingHearts();
+            initFloatingHearts();
+            loadConfigFromURL();
         });
     </script>
 </body>

@@ -117,8 +117,31 @@
             100% { transform: rotate(0deg); }
         }
 
+        /* 寄完信後小倉鼠開心的雀躍彈跳與高舉雙手動畫 */
+        @keyframes hamsterJoyJump {
+            0%, 100% { transform: translateY(0px) scale(1, 1); }
+            25% { transform: translateY(2px) scale(1.04, 0.96); }
+            55% { transform: translateY(-8px) scale(0.97, 1.03); }
+            80% { transform: translateY(-2px) scale(1.01, 0.99); }
+        }
+
+        @keyframes joySparklePop {
+            0%, 100% { transform: scale(0.85) rotate(-6deg); opacity: 0.75; }
+            50% { transform: scale(1.1) rotate(8deg); opacity: 1; }
+        }
+
         .animate-hamster-deliver {
             animation: hamsterDeliverWalk 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .animate-hamster-joy-jump {
+            animation: hamsterJoyJump 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+            transform-origin: 82px 134px;
+        }
+
+        .animate-joy-sparkle {
+            animation: joySparklePop 0.7s ease-in-out infinite;
+            transform-origin: center;
         }
 
         .animate-letter-drop {
@@ -129,6 +152,17 @@
         .animate-mailbox-flag {
             animation: mailboxFlagUp 1.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
             transform-origin: 185px 62px;
+        }
+
+        /* 郵差白鴿翅膀拍動動畫 */
+        @keyframes pigeonWingFlap {
+            0%, 100% { transform: rotate(-16deg) scaleY(1); }
+            50% { transform: rotate(24deg) scaleY(0.72); }
+        }
+
+        .animate-pigeon-wing {
+            animation: pigeonWingFlap 0.24s ease-in-out infinite;
+            transform-origin: 24px 24px;
         }
 
         /* 印章蓋下彈性動畫 */
@@ -177,8 +211,165 @@
         .dodge-transition {
             transition: left 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
                         top 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
-                        transform 0.22s ease,
+                        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
                         background 0.3s ease;
+        }
+
+        /* 「好啊」衝撞「不要」的彈力撞擊動畫 */
+        @keyframes yesBashStrike {
+            0% { transform: scale(var(--yes-scale, 1)) translateX(0); }
+            35% { transform: scale(calc(var(--yes-scale, 1) * 1.18)) translateX(calc(var(--bash-dir, 1) * 26px)) rotate(calc(var(--bash-dir, 1) * 8deg)); }
+            65% { transform: scale(calc(var(--yes-scale, 1) * 0.96)) translateX(calc(var(--bash-dir, 1) * -6px)); }
+            100% { transform: scale(var(--yes-scale, 1)) translateX(0) rotate(0deg); }
+        }
+
+        .animate-yes-bash {
+            animation: yesBashStrike 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* 「不要」按鈕被撞碎震動裂開效果 */
+        @keyframes noShatterShake {
+            0% { transform: scale(1) rotate(0deg); filter: brightness(1.15); }
+            20% { transform: scale(0.92) rotate(-8deg); }
+            45% { transform: scale(1.06) rotate(7deg); }
+            70% { transform: scale(0.95) rotate(-4deg); }
+            100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+        }
+
+        .animate-no-shatter {
+            animation: noShatterShake 0.42s ease-out;
+        }
+
+        /* 撞碎飛散的石塊碎片 */
+        @keyframes shardFlyOut {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.35);
+            }
+        }
+
+        .no-shard-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 45;
+            animation: shardFlyOut 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 撞擊掉落並停留在地面上的碎片 */
+        @keyframes shardFallToGround {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            38% {
+                opacity: 1;
+                transform: translate(var(--peak-x), var(--peak-y)) rotate(var(--mid-rot)) scale(1.05);
+            }
+            82% {
+                opacity: 1;
+                transform: translate(var(--land-x), var(--land-y)) rotate(var(--end-rot)) scale(0.95);
+            }
+            91% {
+                opacity: 1;
+                transform: translate(calc(var(--land-x) + var(--bounce-x)), calc(var(--land-y) - 10px)) rotate(calc(var(--end-rot) + 18deg)) scale(0.92);
+            }
+            100% {
+                opacity: 0.95;
+                transform: translate(calc(var(--land-x) + var(--bounce-x) * 1.4), var(--land-y)) rotate(calc(var(--end-rot) + 28deg)) scale(0.9);
+            }
+        }
+
+        .ground-debris-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 35;
+            animation: shardFallToGround 0.72s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* 傷害數字飄出動畫（-80 與爆擊 -999） */
+        @keyframes damageFloatFade {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 6px) scale(0.5);
+            }
+            18% {
+                opacity: 1;
+                transform: translate(-50%, -14px) scale(1.22);
+            }
+            72% {
+                opacity: 1;
+                transform: translate(-50%, -36px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50px) scale(0.92);
+            }
+        }
+
+        @keyframes critDamageFloatFade {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 8px) scale(0.35) rotate(-8deg);
+            }
+            16% {
+                opacity: 1;
+                transform: translate(-50%, -18px) scale(1.42) rotate(4deg);
+            }
+            32% {
+                transform: translate(-50%, -24px) scale(1.25) rotate(-3deg);
+            }
+            78% {
+                opacity: 1;
+                transform: translate(-50%, -44px) scale(1.22) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -62px) scale(1.05);
+            }
+        }
+
+        .damage-popup-normal {
+            position: fixed;
+            pointer-events: none;
+            z-index: 48;
+            color: #ef4444;
+            font-weight: 900;
+            text-shadow: 0 2px 0 #ffffff, 0 -1px 0 #ffffff, 1px 0 0 #ffffff, -1px 0 0 #ffffff, 0 4px 10px rgba(239, 68, 68, 0.45);
+            animation: damageFloatFade 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .damage-popup-crit {
+            position: fixed;
+            pointer-events: none;
+            z-index: 49;
+            color: #dc2626;
+            font-weight: 900;
+            text-shadow: 0 2px 0 #fef08a, 0 -2px 0 #fef08a, 2px 0 0 #fef08a, -2px 0 0 #fef08a, 0 6px 16px rgba(220, 38, 38, 0.65);
+            animation: critDamageFloatFade 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 勝利皇冠彈出戴上動畫 */
+        @keyframes crownPopTilt {
+            0% {
+                opacity: 0;
+                transform: translate(10px, -22px) rotate(38deg) scale(0.3);
+            }
+            65% {
+                opacity: 1;
+                transform: translate(0px, 2px) rotate(14deg) scale(1.18);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(0px, 0px) rotate(18deg) scale(1);
+            }
+        }
+
+        .animate-crown-wear {
+            animation: crownPopTilt 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
         /* 通訊軟體訊息彈入動畫 */
@@ -384,7 +575,7 @@
             <!-- 主標題與副標題 -->
             <div class="space-y-2">
                 <h1 id="display-title" class="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight leading-snug">
-                    這週末有空一起約會嗎？🥺
+                    這週末有空一起約會嗎？😊
                 </h1>
                 <p id="display-subtitle" class="text-sm sm:text-base text-rose-900/75 font-medium leading-relaxed px-2">
                     我想帶妳去吃好吃的、逛逛街，只要有妳在的地方都超棒 ✨
@@ -400,17 +591,68 @@
 
             <!-- 互動按鈕區 -->
             <div id="buttons-wrapper" class="w-full pt-2 pb-1 flex items-center justify-center gap-4 min-h-[68px] relative">
-                <!-- 【好啊】肯定按鈕 -->
+                <!-- 【好啊】肯定按鈕（最終勝利時右上角會戴上歪斜皇冠） -->
                 <button id="yes-btn" type="button"
-                    class="z-20 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-lg shadow-lg shadow-rose-300/60 active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer">
+                    class="relative z-20 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-rose-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-lg shadow-lg shadow-rose-300/60 active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer">
+                    <!-- 右上角歪斜皇冠（最後一個否定消失時戴上） -->
+                    <span id="yes-winner-crown" class="hidden absolute -top-4 -right-3.5 pointer-events-none drop-shadow-md select-none" aria-hidden="true">
+                        <svg viewBox="0 0 40 32" class="w-8 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 24 L2 8 L12 15 L20 4 L28 15 L38 8 L35 24 Z" fill="#FACC15" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+                            <rect x="5" y="24" width="30" height="4.5" rx="2" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+                            <circle cx="2" cy="7" r="2.2" fill="#FEF08A" stroke="#B45309" stroke-width="1.3"/>
+                            <circle cx="20" cy="3.5" r="2.5" fill="#FEF08A" stroke="#B45309" stroke-width="1.3"/>
+                            <circle cx="38" cy="7" r="2.2" fill="#FEF08A" stroke="#B45309" stroke-width="1.3"/>
+                            <circle cx="20" cy="18" r="2.2" fill="#F43F5E"/>
+                        </svg>
+                    </span>
                     <span>好啊</span>
                     <span class="text-xl">❤️</span>
                 </button>
 
-                <!-- 【不要】會閃躲並最終導向【好啊】的按鈕 -->
+                <!-- 【不要】會被「好啊」撞碎並互換位置的按鈕（含隨撞擊次數累積的裂痕層） -->
                 <button id="no-btn" type="button"
-                    class="dodge-transition z-30 px-6 py-3.5 rounded-2xl bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-bold text-base shadow-md active:scale-95 cursor-pointer whitespace-nowrap">
-                    不要 😢
+                    class="dodge-transition relative overflow-hidden z-30 px-6 py-3.5 rounded-2xl bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-bold text-base shadow-md active:scale-95 cursor-pointer whitespace-nowrap">
+                    <!-- 動態裂痕 SVG 覆蓋層（隨撞擊次數增加逐漸浮現更多裂痕，透明度 40%） -->
+                    <svg id="no-btn-cracks" viewBox="0 0 160 60" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full opacity-40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 第 1 次撞擊裂痕（左上邊緣微裂） -->
+                        <g id="crack-stage-1" class="hidden">
+                            <path d="M18 0 L24 14 L19 23 L27 31" stroke="#57534E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M19.5 0 L25.5 14 L20.5 23" stroke="#FFFFFF" stroke-width="0.9" stroke-linecap="round" opacity="0.75"/>
+                        </g>
+                        <!-- 第 2 次撞擊裂痕（右側邊緣龜裂延伸） -->
+                        <g id="crack-stage-2" class="hidden">
+                            <path d="M142 60 L134 45 L140 34 L129 24 L133 16" stroke="#57534E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M143.5 60 L135.5 45 L141.5 34" stroke="#FFFFFF" stroke-width="0.9" stroke-linecap="round" opacity="0.75"/>
+                            <path d="M134 45 L122 49" stroke="#57534E" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <!-- 第 3 次撞擊裂痕（底部向上放射裂紋） -->
+                        <g id="crack-stage-3" class="hidden">
+                            <path d="M58 60 L63 44 L55 33 L64 22" stroke="#44403C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M63 44 L75 39 L81 43" stroke="#57534E" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M59.5 60 L64.5 44 L56.5 33" stroke="#FFFFFF" stroke-width="0.9" stroke-linecap="round" opacity="0.7"/>
+                        </g>
+                        <!-- 第 4 次撞擊裂痕（右上往中央貫穿裂縫） -->
+                        <g id="crack-stage-4" class="hidden">
+                            <path d="M108 0 L101 16 L109 27 L96 38 L101 49" stroke="#44403C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M101 16 L88 19 L82 14" stroke="#57534E" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M109 27 L119 31" stroke="#57534E" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <!-- 第 5 次撞擊裂痕（左側橫向網狀裂開） -->
+                        <g id="crack-stage-5" class="hidden">
+                            <path d="M0 36 L16 33 L27 31 L42 36 L55 33" stroke="#292524" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M42 36 L47 48 L41 60" stroke="#44403C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M27 31 L33 19 L43 13" stroke="#57534E" stroke-width="1.5" stroke-linecap="round"/>
+                        </g>
+                        <!-- 第 6 次撞擊裂痕（全按鈕蜘蛛網瀕臨碎裂） -->
+                        <g id="crack-stage-6" class="hidden">
+                            <path d="M64 22 L82 14 L101 16" stroke="#292524" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M55 33 L78 29 L96 38 L122 49 L134 45" stroke="#292524" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M78 29 L84 19 L81 0" stroke="#44403C" stroke-width="1.9" stroke-linecap="round"/>
+                            <path d="M88 34 L91 49 L86 60" stroke="#44403C" stroke-width="1.9" stroke-linecap="round"/>
+                            <polygon points="74,26 84,23 88,32 78,34" fill="#78716C" fill-opacity="0.28"/>
+                        </g>
+                    </svg>
+                    <span id="no-btn-label" class="relative z-10">不要 😢</span>
                 </button>
             </div>
         </section>
@@ -429,7 +671,6 @@
                         </svg>
                     </button>
 
-                    <!-- 小倉鼠特派員動態頭像（提問時疑問歪眉＋冒問號 / 確認時開心笑眼） -->
                     <!-- 小倉鼠特派員動態頭像（提問時疑問歪眉＋右上角冒問號 / 確認時開心笑眼） -->
                     <div class="relative">
                         <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-200 via-pink-200 to-rose-200 p-0.5 shadow-sm">
@@ -518,7 +759,7 @@
                 <!-- 訊息與互動題卡將由 JS 動態依序生成 -->
             </div>
 
-            <!-- 底部聊天輸入欄 (Chat Footer - 已移除一鍵複製按鈕) -->
+            <!-- 底部聊天輸入欄 (Chat Footer) -->
             <footer class="bg-white/95 backdrop-blur-md border-t border-pink-100 p-3 shrink-0">
                 <!-- 模擬通訊軟體文字輸入框（加上 min-w-0 防止手機版擠壓右側發送按鈕，字級 16px 防止自動放大） -->
                 <form id="chat-input-form" class="flex items-center gap-2 w-full">
@@ -535,7 +776,38 @@
         </section>
 
         <!-- ==================== 狀態三：小倉鼠親手寫專屬約會邀請函 ==================== -->
-        <section id="letter-view" class="no-scrollbar hidden flex flex-col max-h-[88dvh] overflow-y-auto bg-gradient-to-b from-amber-50/95 via-rose-50/90 to-pink-100/90 p-5 sm:p-6">
+        <section id="letter-view" class="no-scrollbar hidden relative flex flex-col max-h-[88dvh] overflow-y-auto bg-gradient-to-b from-amber-50/95 via-rose-50/90 to-pink-100/90 p-5 sm:p-6">
+            <!-- 郵差白鴿飛行層（從信箱取信放入郵差包後，沿 S 型軌跡飛往下方底部） -->
+            <div id="postman-pigeon-carrier" class="hidden pointer-events-none absolute z-30 w-16 h-16 -translate-x-1/2 -translate-y-1/2 drop-shadow-md">
+                <svg viewBox="0 0 80 80" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 尾羽 -->
+                    <path d="M14 44 L4 38 L8 47 L3 52 L16 50 Z" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.8" stroke-linejoin="round"/>
+                    <!-- 白鴿圓潤身體 -->
+                    <path d="M16 44 C16 32, 34 26, 48 30 C56 32, 62 24, 62 18 C62 12, 54 10, 50 15 C46 20, 42 26, 32 28 C22 30, 16 36, 16 44 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+                    <ellipse cx="36" cy="41" rx="18" ry="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+                    <!-- 可愛藍色郵差小帽 -->
+                    <path d="M49 12 C51 7, 60 7, 62 12 Z" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.5"/>
+                    <path d="M47 12 L64 13" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>
+                    <!-- 眼睛與橘黃小嘴 -->
+                    <circle cx="57" cy="17" r="2" fill="#1E293B"/>
+                    <polygon points="62,17 69,19 62,21" fill="#F59E0B" stroke="#D97706" stroke-width="1"/>
+                    <!-- 拍動的翅膀 -->
+                    <g class="animate-pigeon-wing">
+                        <path d="M26 36 C18 20, 32 12, 42 26 C38 33, 32 37, 26 36 Z" fill="#F8FAFC" stroke="#64748B" stroke-width="1.8"/>
+                    </g>
+                    <!-- 斜背棕色郵差包（收到信後裡面會露出信封角與黃愛心） -->
+                    <line x1="44" y1="28" x2="32" y2="45" stroke="#92400E" stroke-width="2.2"/>
+                    <g id="pigeon-bag-letter" class="hidden">
+                        <rect x="26" y="34" width="16" height="12" rx="2" transform="rotate(-14 26 34)" fill="#FFFDF9" stroke="#F43F5E" stroke-width="1.4"/>
+                        <circle cx="34" cy="40" r="2.5" fill="#FACC15"/>
+                    </g>
+                    <!-- 郵差包本體 -->
+                    <rect x="24" y="40" width="20" height="14" rx="3.5" fill="#D97706" stroke="#78350F" stroke-width="1.8"/>
+                    <path d="M24 43 L34 49 L44 43" fill="#B45309" stroke="#78350F" stroke-width="1.5"/>
+                    <circle cx="34" cy="49" r="1.8" fill="#FDE047"/>
+                </svg>
+            </div>
+
             <!-- 頂部標題與狀態 -->
             <div class="flex items-center justify-between mb-3">
                 <button id="back-to-chat-btn" type="button"
@@ -599,31 +871,39 @@
 
                 <!-- 階段 2：蓋完印章後，小倉鼠抱著信封投遞進粉紅愛心郵筒 -->
                 <div id="scene-delivering-mailbox" class="hidden w-52 h-28 flex items-center justify-center">
-                    <svg viewBox="0 0 260 155" class="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg viewBox="0 -10 260 165" class="w-full h-full drop-shadow-sm overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <!-- 地面草地陰影 -->
-                        <ellipse cx="130" cy="144" rx="108" ry="9" fill="#FBCFE8" opacity="0.7"/>
+                        <ellipse cx="130" cy="140" rx="108" ry="10" fill="#FBCFE8" opacity="0.65"/>
 
-                        <!-- 右側粉紅愛心郵筒 -->
-                        <g id="pink-mailbox">
-                            <!-- 郵筒支柱 -->
-                            <rect x="188" y="88" width="10" height="54" rx="3" fill="#9CA3AF" stroke="#4B5563" stroke-width="2"/>
-                            <!-- 郵筒主體 -->
-                            <path d="M164 56 C164 40, 222 40, 222 56 L222 92 L164 92 Z" fill="#FB7185" stroke="#E11D48" stroke-width="2.4"/>
-                            <!-- 郵筒正面投信口面板 -->
-                            <rect x="158" y="54" width="16" height="38" rx="6" fill="#FFE4E6" stroke="#E11D48" stroke-width="2.2"/>
-                            <!-- 投信黑縫隙 -->
-                            <rect x="163" y="64" width="6" height="18" rx="3" fill="#881337"/>
-                            <!-- 郵筒側面愛心裝飾 -->
-                            <path d="M196 76 C196 76 187 70 187 65 C187 62 189.5 60 192 60 C194 60 195.2 61.2 196 62.5 C196.8 61.2 198 60 200 60 C202.5 60 205 62 205 65 C205 70 196 76 196 76 Z" fill="#FACC15"/>
-                            <!-- 郵筒小旗子（寄出後升起） -->
-                            <g class="animate-mailbox-flag">
-                                <line x1="185" y1="62" x2="185" y2="34" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
-                                <polygon points="185,34 203,40 185,46" fill="#FACC15" stroke="#D97706" stroke-width="1.5"/>
+                        <!-- 右側粉紅愛心郵筒（信件投遞後黃色小旗子會豎起） -->
+                        <g id="pink-heart-mailbox">
+                            <!-- 郵筒木樁支柱 -->
+                            <rect x="174" y="88" width="12" height="50" rx="4" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+                            <!-- 郵筒本體 -->
+                            <path d="M148 56 C148 40, 212 40, 212 56 L212 92 L148 92 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="2.2"/>
+                            <path d="M148 56 C148 40, 174 40, 174 56 L174 92 L148 92 Z" fill="#FB7185" stroke="#BE123C" stroke-width="2.2"/>
+                            <!-- 投信口 -->
+                            <rect x="153" y="62" width="16" height="4" rx="2" fill="#881337"/>
+                            <!-- 郵筒側面白色愛心裝飾 -->
+                            <path d="M193 78 C193 78 184 71 184 65 C184 61.5 186.8 59 189.8 59 C191.5 59 192.5 60 193 61 C193.5 60 194.5 59 196.2 59 C199.2 59 202 61.5 202 65 C202 71 193 78 193 78 Z" fill="#FFFDF9"/>
+                            <!-- 郵筒舉旗（投遞完成後豎起來） -->
+                            <g id="mailbox-flag-group" class="animate-mailbox-flag">
+                                <line x1="185" y1="62" x2="185" y2="30" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                                <polygon points="185,30 205,36 185,43" fill="#FACC15" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+                                <circle cx="185" cy="62" r="3.5" fill="#FDE047" stroke="#B45309" stroke-width="1.5"/>
                             </g>
                         </g>
 
-                        <!-- 左側走過來投遞信件的小倉鼠 -->
-                        <g class="animate-hamster-deliver">
+                        <!-- 左側走過來投遞信件的小倉鼠（投遞完成後切換為開心雀躍跳動） -->
+                        <g id="delivering-hamster-group" class="animate-hamster-deliver">
+                            <!-- 雀躍時冒出的開心小愛心與小星星（置於兩側安全框內，不超出邊界破圖） -->
+                            <g id="hamster-joy-sparkles" class="hidden animate-joy-sparkle" style="transform-origin: 81px 42px;">
+                                <path d="M40 36 C40 36 34 31.5 34 28 C34 25.8 35.8 24.5 37.5 24.5 C38.8 24.5 39.6 25.3 40 26.2 C40.4 25.3 41.2 24.5 42.5 24.5 C44.2 24.5 46 25.8 46 28 C46 31.5 40 36 40 36 Z" fill="#F43F5E"/>
+                                <path d="M122 30 L123.6 34 L127.6 35.6 L123.6 37.2 L122 41.2 L120.4 37.2 L116.4 35.6 L120.4 34 Z" fill="#FACC15"/>
+                                <circle cx="47" cy="21" r="2.2" fill="#F472B6"/>
+                                <circle cx="115" cy="23" r="2" fill="#FACC15"/>
+                            </g>
+
                             <!-- 耳朵 -->
                             <circle cx="58" cy="42" r="12" fill="#E6A15C" stroke="#C87D3B" stroke-width="2.2"/>
                             <circle cx="58" cy="42" r="7" fill="#FBCFE8"/>
@@ -641,18 +921,31 @@
                             <circle cx="74" cy="66" r="8.5" fill="#FFFFFF" fill-opacity="0.15" stroke="#1F2937" stroke-width="2.2"/>
                             <circle cx="96" cy="66" r="8.5" fill="#FFFFFF" fill-opacity="0.15" stroke="#1F2937" stroke-width="2.2"/>
                             <line x1="82.5" y1="66" x2="87.5" y2="66" stroke="#1F2937" stroke-width="2.2"/>
-                            <!-- 微笑小嘴 -->
-                            <path d="M81 76 Q86 81 91 76" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+                            <!-- 投遞時的微笑小嘴 -->
+                            <path id="deliver-mouth-normal" d="M81 76 Q86 81 91 76" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                            <!-- 寄完信雀躍時的燦爛張嘴大笑 -->
+                            <path id="deliver-mouth-cheer" class="hidden" d="M79 75 Q86 85 93 75 Z" fill="#FB7185" stroke="#3B2314" stroke-width="2" stroke-linejoin="round"/>
+
                             <!-- 雙手向前遞出蓋好黃愛心印章的信封 -->
-                            <g class="animate-letter-drop">
+                            <g id="deliver-letter-envelope" class="animate-letter-drop">
                                 <rect x="104" y="76" width="38" height="26" rx="4" fill="#FFFDF9" stroke="#F43F5E" stroke-width="2"/>
                                 <polyline points="104,76 123,90 142,76" stroke="#F43F5E" stroke-width="1.8" fill="none"/>
                                 <!-- 信封上的紅色火漆章與黃色愛心 -->
                                 <circle cx="123" cy="90" r="6.5" fill="#E11D48"/>
                                 <path d="M123 93.2 C123 93.2 119.5 90.8 119.5 88.8 C119.5 87.6 120.5 86.8 121.5 86.8 C122.2 86.8 122.7 87.3 123 87.8 C123.3 87.3 123.8 86.8 124.5 86.8 C125.5 86.8 126.5 87.6 126.5 88.8 C126.5 90.8 123 93.2 123 93.2 Z" fill="#FACC15"/>
                             </g>
-                            <!-- 倉鼠小手與小腳 -->
-                            <ellipse cx="105" cy="92" rx="7" ry="5.5" fill="#F6BD7A" stroke="#C87D3B" stroke-width="2"/>
+
+                            <!-- 投遞時伸出的小手 -->
+                            <ellipse id="deliver-hand-normal" cx="105" cy="92" rx="7" ry="5.5" fill="#F6BD7A" stroke="#C87D3B" stroke-width="2"/>
+
+                            <!-- 寄完信雀躍時高舉歡呼的雙手（耶！） -->
+                            <g id="deliver-hands-cheer" class="hidden">
+                                <ellipse cx="44" cy="70" rx="6.5" ry="8" transform="rotate(-32 44 70)" fill="#F6BD7A" stroke="#C87D3B" stroke-width="2"/>
+                                <ellipse cx="118" cy="70" rx="6.5" ry="8" transform="rotate(32 118 70)" fill="#F6BD7A" stroke="#C87D3B" stroke-width="2"/>
+                            </g>
+
+                            <!-- 胖胖小腳丫 -->
                             <ellipse cx="70" cy="132" rx="9" ry="5" fill="#FBCFE8" stroke="#C87D3B" stroke-width="2"/>
                             <ellipse cx="94" cy="132" rx="9" ry="5" fill="#FBCFE8" stroke="#C87D3B" stroke-width="2"/>
                         </g>
@@ -672,17 +965,19 @@
                 <div id="letter-wax-seal" class="hidden absolute bottom-3 right-4 flex items-center gap-2">
                     <span class="text-[11px] font-extrabold text-rose-500 tracking-wider">Signed by 小倉鼠特派員</span>
                     <div class="w-12 h-12 rounded-full bg-gradient-to-br from-rose-500 to-red-600 border-2 border-rose-300 shadow-md flex items-center justify-center">
-                        <span class="text-xl drop-shadow-xs">💛</span>
+                        <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none">
+                            <path d="M18 30 C18 30 6 21 6 13 C6 9 9.5 6 13.5 6 C16 6 17.5 7.5 18 9 C18.5 7.5 20 6 22.5 6 C26.5 6 30 9 30 13 C30 21 18 30 18 30 Z" fill="#FACC15" stroke="#FEF08A" stroke-width="1.2"/>
+                        </svg>
                     </div>
                 </div>
             </div>
 
-            <!-- 底部操作按鈕（寫完蓋印章投遞後顯示） -->
+            <!-- 底部操作按鈕（保持水平單行按鈕，白鴿飛到底部並停在按鈕右上角後才出現） -->
             <div id="letter-actions" class="mt-4 flex flex-col gap-2 opacity-0 transition-opacity duration-500 pointer-events-none">
                 <button id="copy-letter-btn" type="button"
                     class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:opacity-95 text-white font-extrabold text-sm shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer">
                     <span>💌</span>
-                    <span>一鍵複製這封專屬邀請函傳給他</span>
+                    <span>按這一鍵複製，記得回去Line貼傳給他哦</span>
                 </button>
             </div>
         </section>
@@ -716,7 +1011,7 @@
                     <label for="input-title" class="block text-xs font-bold text-stone-600 mb-1">邀請主標題</label>
                     <input id="input-title" type="text" maxlength="40"
                         class="w-full px-3.5 py-2 rounded-xl border border-rose-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700"
-                        placeholder="例如：這週末有空一起約會嗎？🥺">
+                        placeholder="例如：這週末有空一起約會嗎？😊">
                 </div>
                 <div>
                     <label for="input-subtitle" class="block text-xs font-bold text-stone-600 mb-1">邀請副標題</label>
@@ -753,239 +1048,1325 @@
 
     <script>
         /**
-         * 1. 狀態與設定初始化
+         * 1. 預設文字與選項設定（支援 URL 參數自訂）
          */
         const DEFAULT_CONFIG = {
-            title: '這週末有空一起約會嗎？🥺',
+            title: '這週末有空一起約會嗎？😊',
             subtitle: '我想帶妳去吃好吃的、逛逛街，只要有妳在的地方都超棒 ✨',
             partner: '小倉鼠特派員',
-            successMsg: '我就知道妳一定會答應！這週末把時間留給我吧 ❤️'
+            successMsg: '我就知道妳一定會答應！這週末我們一起去約會吧 ❤️'
         };
 
-        // 每次嘗試點擊「不要」時，按鈕上輪流出現的可愛求饒文字
         const NO_BTN_PHRASES = [
-            '確定嗎？🥺',
-            '再考慮一下嘛 💕',
-            '點錯囉，不是這顆 🙅‍♀️',
-            '這個按鈕壞掉了 😜',
-            '不要點我啦～ 🙈',
-            '小倉鼠快哭出來了 😭'
+            '好啊快撞我 💥',
+            '哎呀裂開了 🥺',
+            '再撞就碎光啦 😭',
+            '快被撞碎啦求饒 🙅‍♀️',
+            '真的要變身了啦 💔',
+            '最後一次警告喔 😵'
         ];
 
-        // 每次閃躲時在卡片中央顯示的挑逗提示語
         const TEASE_HINTS = [
-            '咦？小倉鼠嚇了一跳 😲',
-            '哎呀！按鈕自己長腳跑掉了～ 🏃‍♂️💨',
-            '再按「不要」的話，小倉鼠真的要哭囉 🥺',
-            '系統偵測到妳其實想按「好啊」對吧 😏',
-            '小倉鼠淚眼汪汪看著妳：真的不要嗎 😭',
-            '好吧，系統決定把「不要」沒收囉 ✨'
+            '咦？「好啊」直接把「不要」撞碎並搶走位置啦 💥❤️',
+            '再點「不要」還會繼續被「好啊」撞飛喔 😜',
+            '小倉鼠快哭出來了啦，選「好啊」嘛 🥺',
+            '這顆「不要」已經快撐不住囉 🙅‍♀️',
+            '再撞最後一下，否定選項就要徹底消失啦 👀',
+            '「不要」徹底碎光消失囉！王者「好啊 ❤️」加冕登基 👑✨'
         ];
 
-        // 問題 1：約會時間（嚴格單選，選項 4 徽章為「小朋友才選擇」）
+        // 暱稱快速選項（姐姐、小美、大漂亮、都不是，我來告訴你）
+        const NICKNAME_OPTIONS = [
+            {
+                id: 'nick-jiejie',
+                icon: '👑',
+                label: '姐姐',
+                sub: '氣場滿分又溫柔的姐姐大人',
+                value: '姐姐'
+            },
+            {
+                id: 'nick-xiaomei',
+                icon: '🌸',
+                label: '小美',
+                sub: '甜美可愛笑容最迷人的小美',
+                value: '小美'
+            },
+            {
+                id: 'nick-dapiaoliang',
+                icon: '✨',
+                label: '大漂亮',
+                sub: '全宇宙最耀眼的大漂亮本人',
+                value: '大漂亮'
+            },
+            {
+                id: 'nick-custom',
+                icon: '✍️',
+                label: '都不是，我來告訴你',
+                sub: '在下方對話窗親自輸入專屬暱稱',
+                isCustom: true
+            }
+        ];
+
+        // 問題 1：約會時段（單選）
         const TIME_OPTIONS = [
             {
                 id: 'sat-afternoon',
                 icon: '☀️',
                 label: '週六下午',
-                sub: '午後陽光咖啡與悠閒散步',
+                sub: '陽光暖暖的悠閒午後時光',
                 replyMsg: '我選「週六下午」☀️',
-                aiReact: '收到！週六下午陽光剛好，非常適合輕鬆散步約會 ✨'
+                aiReact: '太棒了！週六下午光線最溫柔，小倉鼠已經幫妳標記在行事曆上囉 🗓️💛'
             },
             {
-                id: 'sat-night',
+                id: 'sat-evening',
                 icon: '🌙',
                 label: '週六晚上',
-                sub: '浪漫晚餐與微醺夜景時光',
+                sub: '放假後的浪漫晚餐與夜景',
                 replyMsg: '我選「週六晚上」🌙',
-                aiReact: '週六晚上超浪漫！下班放假後的夜晚最讓人期待了 💖'
+                aiReact: '週六晚上超浪漫！燭光晚餐＋散步夜景安排起來 ✨🍽️'
             },
             {
                 id: 'sun-afternoon',
                 icon: '🌤️',
                 label: '週日下午',
-                sub: '睡飽飽後的愜意週末午後',
+                sub: '睡飽飽再出門享受甜甜下午茶',
                 replyMsg: '我選「週日下午」🌤️',
-                aiReact: '週日下午超棒！先睡飽飽再美美出門約會最舒服了 🥰'
+                aiReact: '睡飽飽再出門最幸福了！週日下午茶時光完全為妳保留 ☕🍰'
             },
             {
-                id: 'both-days',
+                id: 'all-weekend',
                 icon: '💖',
-                label: '兩天都要',
-                sub: '週末全包！從早到晚都膩在一起',
+                label: '這週末兩天都可以！',
+                sub: '只要跟你一起，什麼時候都超棒',
                 badge: '小朋友才選擇',
-                replyMsg: '當然是「兩天都要」💖',
-                aiReact: '哇！！居然選了「兩天都要」！！這絕對是本世紀最幸福的決定 🥰🎉'
+                replyMsg: '「這週末兩天都可以！」💖',
+                aiReact: '哇嗚！！小朋友才做選擇，大人當然全都要！小倉鼠開心到轉圈圈啦 🎉🐹💕'
             }
         ];
 
         // 問題 2：約會行程（複選）
         const ACTIVITY_OPTIONS = [
             {
-                id: 'dinner',
-                icon: '🍽️',
-                label: '美食大餐',
-                shortName: '吃頓超棒的美食大餐 🍽️',
-                sub: '找一家氣氛滿分的口袋名單餐廳'
+                id: 'food-cafe',
+                icon: '🍰',
+                label: '質感美食 & 甜點咖啡廳',
+                sub: '一起吃遍口袋名單裡的美味料理'
             },
             {
-                id: 'movie',
+                id: 'movie-exhibit',
                 icon: '🎬',
-                label: '看場電影',
-                shortName: '一起看場精彩電影 🎬',
-                sub: '配著爆米花享受專屬兩人的大銀幕'
+                label: '看場電影 / 逛逛文創展覽',
+                sub: '並肩坐在一起享受輕鬆氛圍'
             },
             {
-                id: 'cafe',
-                icon: '☕',
-                label: '咖啡廳甜點',
-                shortName: '去咖啡廳吃甜點聊聊天 ☕',
-                sub: '拍美照、吃蛋糕度過甜甜的午後'
+                id: 'walk-sunset',
+                icon: '🌇',
+                label: '河濱散步 & 看夜景吹吹風',
+                sub: '邊走邊聊天分享彼此的生活'
             },
             {
-                id: 'nightview',
-                icon: '🌃',
-                label: '散步看夜景',
-                shortName: '吹風散步看浪漫夜景 🌃',
-                sub: '慢慢聊天散步，把所有煩惱都吹走'
+                id: 'surprise-plan',
+                icon: '🎁',
+                label: '交給你全權驚喜安排！',
+                sub: '只要跟對的人一起去哪都好玩'
             }
         ];
 
-        // 問題 3：約會期間他不能做什麼（嚴格單選，選項 4 徽章為「最佳旅伴」）
+        // 問題 3：絕對不會做的事（複選）
         const FORBIDDEN_OPTIONS = [
             {
                 id: 'no-late',
                 icon: '⏰',
-                label: '遲到',
-                sub: '一定要提早到現場乖乖等妳',
-                replyMsg: '約會守則：絕對不能「遲到」⏰',
-                aiReact: '收到！小倉鼠特派員已將「準時提前抵達」設為最高優先級任務 🫡⏰'
+                label: '絕對不遲到放鴿子',
+                sub: '準時甚至提早到場等妳出現'
             },
             {
                 id: 'no-phone',
-                icon: '📱',
-                label: '一直滑手機',
-                sub: '全程專心看著妳、陪妳聊天',
-                replyMsg: '約會守則：絕對不能「一直滑手機」📱',
-                aiReact: '完全同意！約會時手機自動開啟勿擾模式，目光 100% 鎖定在妳身上 👀💕'
+                icon: '📵',
+                label: '約會時不滑手機冷落妳',
+                sub: '全心全意專注在妳的笑容上'
             },
             {
-                id: 'no-whatever',
-                icon: '🤷',
-                label: '說「都可以」',
-                sub: '要有主見、貼心準備好備案',
-                replyMsg: '約會守則：絕對不能「說『都可以』」🤷',
-                aiReact: '太重要了！小倉鼠特派員已經幫他準備好滿滿的貼心提案，絕不敷衍 💡✨'
+                id: 'no-bad-mood',
+                icon: '🌈',
+                label: '絕對不擺臭臉或掃興',
+                sub: '負責逗妳開心把煩惱通通趕跑'
             },
             {
-                id: 'no-all',
+                id: 'all-forbidden',
                 icon: '🙅‍♂️',
-                label: '都不行做 ✨',
-                sub: '準時、專心、有主見，全部都要做到！',
-                badge: '最佳旅伴',
-                replyMsg: '當然是「都不行做」🙅‍♂️✨',
-                aiReact: '哈哈哈完全正確！！這三條全部列入約會黃金守則，違規直接罰請客吃甜點 🍰💖'
+                label: '以上通通絕對不會發生！',
+                sub: '小倉鼠親自監督 100% 滿分表現'
             }
         ];
 
-        let currentConfig = { ...DEFAULT_CONFIG };
-        let dodgeCount = 0;
-        const MAX_DODGES = 6; // 完整 6 次閃躲，第 7 次點擊才變身成第二顆「好啊 ❤️」
-        let isNoConvertedToYes = false;
-        let lastDodgeTimestamp = 0;
-        let convertLockUntil = 0;
-
-        // DOM 元素參照
+        /**
+         * 2. DOM 參照與狀態變數
+         */
         const questionView = document.getElementById('question-view');
         const celebrationView = document.getElementById('celebration-view');
         const letterView = document.getElementById('letter-view');
+
         const yesBtn = document.getElementById('yes-btn');
+        const yesWinnerCrown = document.getElementById('yes-winner-crown');
         const noBtn = document.getElementById('no-btn');
+        const noBtnLabel = document.getElementById('no-btn-label');
+        const buttonsWrapper = document.getElementById('buttons-wrapper');
         const teaseHint = document.getElementById('tease-hint');
-        const toastBox = document.getElementById('toast-box');
+
+        const displayTitle = document.getElementById('display-title');
+        const displaySubtitle = document.getElementById('display-subtitle');
+        const chatPartnerName = document.getElementById('chat-partner-name');
+        const chatStatusText = document.getElementById('chat-status-text');
         const chatMessages = document.getElementById('chat-messages');
+        const chatInputForm = document.getElementById('chat-input-form');
+        const chatTextInput = document.getElementById('chat-text-input');
 
-        // 倉鼠多階段表情元素
-        const hamsterBrowsSurprised = document.getElementById('hamster-brows-surprised');
-        const hamsterBrowsPlead = document.getElementById('hamster-brows-plead');
-        const hamsterBrowsSad = document.getElementById('hamster-brows-sad');
+        const backToQuestionBtn = document.getElementById('back-to-question-btn');
+        const backToChatBtn = document.getElementById('back-to-chat-btn');
+        const copyLetterBtn = document.getElementById('copy-letter-btn');
+        const toastBox = document.getElementById('toast-box');
 
-        const hamsterEyesNormal = document.getElementById('hamster-eyes-normal');
-        const hamsterEyesSurprised = document.getElementById('hamster-eyes-surprised');
-        const hamsterEyesPlead = document.getElementById('hamster-eyes-plead');
-        const hamsterEyesSad = document.getElementById('hamster-eyes-sad');
-        const hamsterEyesHappy = document.getElementById('hamster-eyes-happy');
+        const openSettingsBtn = document.getElementById('open-settings-btn');
+        const closeSettingsBtn = document.getElementById('close-settings-btn');
+        const settingsModal = document.getElementById('settings-modal');
+        const applySettingsBtn = document.getElementById('apply-settings-btn');
+        const shareLinkBtn = document.getElementById('share-link-btn');
+        const inputTitle = document.getElementById('input-title');
+        const inputSubtitle = document.getElementById('input-subtitle');
+        const inputPartner = document.getElementById('input-partner');
+        const inputSuccess = document.getElementById('input-success');
 
-        const hamsterMouthNormal = document.getElementById('hamster-mouth-normal');
-        const hamsterMouthSurprised = document.getElementById('hamster-mouth-surprised');
-        const hamsterMouthPlead = document.getElementById('hamster-mouth-plead');
-        const hamsterMouthSad = document.getElementById('hamster-mouth-sad');
-        const hamsterMouthHappy = document.getElementById('hamster-mouth-happy');
+        let currentConfig = { ...DEFAULT_CONFIG };
+        let dodgeCount = 0;
+        let buttonsSwapped = false;
+        let isNoConverted = false;
+        let isBashingCooldown = false;
 
-        // 切換第一頁小倉鼠表情：'normal' | 'surprised' | 'plead' | 'sad' | 'happy'
-        function setFirstPageHamsterMood(mood) {
-            [hamsterBrowsSurprised, hamsterBrowsPlead, hamsterBrowsSad].forEach(el => el && el.classList.add('hidden'));
-            [hamsterEyesNormal, hamsterEyesSurprised, hamsterEyesPlead, hamsterEyesSad, hamsterEyesHappy].forEach(el => el && el.classList.add('hidden'));
-            [hamsterMouthNormal, hamsterMouthSurprised, hamsterMouthPlead, hamsterMouthSad, hamsterMouthHappy].forEach(el => el && el.classList.add('hidden'));
+        // 問答狀態紀錄
+        let userNickname = '';
+        let awaitingNicknameInput = false;
+        let currentChatStep = 'nickname';
+        let selectedTimeOption = null;
+        let selectedActivities = [];
+        let selectedForbiddens = [];
+        let extraNoteText = '';
+        let letterTypingTimer = null;
+        let pigeonAnimFrameId = null;
 
-            if (mood === 'surprised') {
-                hamsterBrowsSurprised.classList.remove('hidden');
-                hamsterEyesSurprised.classList.remove('hidden');
-                hamsterMouthSurprised.classList.remove('hidden');
-            } else if (mood === 'plead') {
-                hamsterBrowsPlead.classList.remove('hidden');
-                hamsterEyesPlead.classList.remove('hidden');
-                hamsterMouthPlead.classList.remove('hidden');
-            } else if (mood === 'sad') {
-                hamsterBrowsSad.classList.remove('hidden');
-                hamsterEyesSad.classList.remove('hidden');
-                hamsterMouthSad.classList.remove('hidden');
-            } else if (mood === 'happy') {
-                hamsterEyesHappy.classList.remove('hidden');
-                hamsterMouthHappy.classList.remove('hidden');
-            } else {
-                hamsterEyesNormal.classList.remove('hidden');
-                hamsterMouthNormal.classList.remove('hidden');
-            }
+        /**
+         * 3. 讀取與套用 URL 自訂參數
+         */
+        function applyConfigToUI() {
+            if (displayTitle) displayTitle.textContent = currentConfig.title;
+            if (displaySubtitle) displaySubtitle.textContent = currentConfig.subtitle;
+            if (chatPartnerName) chatPartnerName.textContent = currentConfig.partner;
+
+            if (inputTitle) inputTitle.value = currentConfig.title;
+            if (inputSubtitle) inputSubtitle.value = currentConfig.subtitle;
+            if (inputPartner) inputPartner.value = currentConfig.partner;
+            if (inputSuccess) inputSuccess.value = currentConfig.successMsg;
         }
 
-        // 產生背景漂浮愛心
+        function loadConfigFromURL() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('t')) currentConfig.title = params.get('t');
+                if (params.get('s')) currentConfig.subtitle = params.get('s');
+                if (params.get('p')) currentConfig.partner = params.get('p');
+                if (params.get('m')) currentConfig.successMsg = params.get('m');
+            } catch (e) {
+                console.warn('無法解析網址參數，使用預設設定', e);
+            }
+            applyConfigToUI();
+        }
+
+        /**
+         * 4. 背景漂浮愛心生成
+         */
         function initFloatingHearts() {
             const container = document.getElementById('hearts-container');
             if (!container) return;
-            const heartChars = ['💛', '💖', '💕', '💗', '✨'];
+            container.innerHTML = '';
+            const heartEmojis = ['💖', '💛', '💕', '💗', '💓', '✨'];
             for (let i = 0; i < 16; i++) {
-                const span = document.createElement('span');
-                span.className = 'floating-heart';
-                span.textContent = heartChars[i % heartChars.length];
-                span.style.left = `${Math.random() * 96}%`;
-                span.style.fontSize = `${14 + Math.random() * 14}px`;
-                span.style.animationDuration = `${7 + Math.random() * 7}s`;
-                span.style.animationDelay = `${-Math.random() * 10}s`;
-                container.appendChild(span);
+                const heart = document.createElement('span');
+                heart.className = 'floating-heart text-lg sm:text-2xl select-none';
+                heart.textContent = heartEmojis[i % heartEmojis.length];
+                heart.style.left = `${Math.random() * 96}%`;
+                heart.style.animationDuration = `${7 + Math.random() * 7}s`;
+                heart.style.animationDelay = `${Math.random() * 6}s`;
+                container.appendChild(heart);
             }
         }
 
-        // 解析 URL 參數
-        function loadConfigFromURL() {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('title')) currentConfig.title = params.get('title');
-            if (params.get('sub')) currentConfig.subtitle = params.get('sub');
-            if (params.get('partner')) currentConfig.partner = params.get('partner');
-            if (params.get('msg')) currentConfig.successMsg = params.get('msg');
-            applyConfigToDOM();
+        /**
+         * 5. 第一頁小倉鼠表情切換與衝撞碎裂特效
+         */
+        function setHamsterExpression(mood) {
+            const moods = ['normal', 'surprised', 'plead', 'sad', 'happy'];
+            moods.forEach(m => {
+                document.getElementById(`hamster-eyes-${m}`)?.classList.add('hidden');
+                document.getElementById(`hamster-mouth-${m}`)?.classList.add('hidden');
+            });
+            ['surprised', 'plead', 'sad'].forEach(b => {
+                document.getElementById(`hamster-brows-${b}`)?.classList.add('hidden');
+            });
+
+            document.getElementById(`hamster-eyes-${mood}`)?.classList.remove('hidden');
+            document.getElementById(`hamster-mouth-${mood}`)?.classList.remove('hidden');
+            if (['surprised', 'plead', 'sad'].includes(mood)) {
+                document.getElementById(`hamster-brows-${mood}`)?.classList.remove('hidden');
+            }
         }
 
-        function applyConfigToDOM() {
-            const titleEl = document.getElementById('display-title');
-            const subEl = document.getElementById('display-subtitle');
-            const partnerEl = document.getElementById('chat-partner-name');
-            if (titleEl) titleEl.textContent = currentConfig.title;
-            if (subEl) subEl.textContent = currentConfig.subtitle;
-            if (partnerEl) partnerEl.textContent = currentConfig.partner;
+        function spawnDamageNumber(targetRect, isCritical = false) {
+            const popup = document.createElement('div');
+            const centerX = targetRect.left + targetRect.width / 2;
+            const topY = targetRect.top - 4;
+
+            popup.style.left = `${centerX}px`;
+            popup.style.top = `${topY}px`;
+
+            if (isCritical) {
+                popup.className = 'damage-popup-crit text-2xl sm:text-3xl tracking-tight whitespace-nowrap';
+                popup.innerHTML = '💥 爆擊 -999!';
+            } else {
+                popup.className = 'damage-popup-normal text-xl sm:text-2xl tracking-tight whitespace-nowrap';
+                popup.textContent = '-80';
+            }
+
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), isCritical ? 1180 : 880);
         }
 
-        // 輕提示 Toast
+        function spawnShatterShards(targetRect, isFinalCrash = false) {
+            const centerX = targetRect.left + targetRect.width / 2;
+            const centerY = targetRect.top + targetRect.height / 2;
+
+            // 計算卡片底部地板 Y 座標（讓碎片掉落並停留在地面上）
+            const cardRect = document.getElementById('main-card')?.getBoundingClientRect();
+            const groundY = cardRect
+                ? Math.min(cardRect.bottom - 10, window.innerHeight - 16)
+                : window.innerHeight - 20;
+
+            // 1. 空中火花與符號碎片（數量加倍）
+            const airSymbols = isFinalCrash
+                ? ['💥', '💔', '✨', '🪨', '💫', '⚡', '🔥', '💢']
+                : ['💥', '💔', '✨', '🪨', '💫', '💢'];
+            const airCount = isFinalCrash ? 18 : 11;
+
+            for (let i = 0; i < airCount; i++) {
+                const shard = document.createElement('span');
+                shard.className = 'no-shard-piece text-sm sm:text-base font-black';
+                shard.textContent = airSymbols[i % airSymbols.length];
+                const angle = (Math.PI * 2 * i) / airCount + (Math.random() * 0.45 - 0.22);
+                const dist = (isFinalCrash ? 56 : 42) + Math.random() * 48;
+                shard.style.left = `${centerX}px`;
+                shard.style.top = `${centerY}px`;
+                shard.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                shard.style.setProperty('--ty', `${Math.sin(angle) * dist - 18}px`);
+                shard.style.setProperty('--rot', `${(Math.random() - 0.5) * 420}deg`);
+                document.body.appendChild(shard);
+                setTimeout(() => shard.remove(), 580);
+            }
+
+            // 2. 掉落並停留在地面上的按鈕碎塊（灰色按鈕塊 + 裂痕符號，留在地上不消失）
+            const debrisCount = isFinalCrash ? 16 : 8;
+            const debrisPalette = ['#d6d3d1', '#a8a29e', '#e7e5e4', '#fda4af', '#78716c'];
+
+            for (let i = 0; i < debrisCount; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'ground-debris-piece';
+
+                // 隨機產生多邊形按鈕碎石塊
+                const w = 7 + Math.random() * 8;
+                const h = 5 + Math.random() * 6;
+                piece.style.width = `${w}px`;
+                piece.style.height = `${h}px`;
+                piece.style.backgroundColor = debrisPalette[i % debrisPalette.length];
+                piece.style.border = '1px solid rgba(87, 83, 78, 0.45)';
+                piece.style.borderRadius = `${Math.floor(Math.random() * 4) + 1}px`;
+
+                const spreadX = (Math.random() - 0.5) * (isFinalCrash ? 220 : 155);
+                const peakX = spreadX * 0.45;
+                const peakY = -(22 + Math.random() * 34);
+                const landY = Math.max(24, (groundY - centerY) + (Math.random() * 8 - 4));
+                const bounceX = (spreadX >= 0 ? 1 : -1) * (5 + Math.random() * 10);
+
+                piece.style.left = `${centerX + (Math.random() * 24 - 12)}px`;
+                piece.style.top = `${centerY}px`;
+                piece.style.setProperty('--peak-x', `${peakX}px`);
+                piece.style.setProperty('--peak-y', `${peakY}px`);
+                piece.style.setProperty('--land-x', `${spreadX}px`);
+                piece.style.setProperty('--land-y', `${landY}px`);
+                piece.style.setProperty('--bounce-x', `${bounceX}px`);
+                piece.style.setProperty('--mid-rot', `${(Math.random() - 0.5) * 260}deg`);
+                piece.style.setProperty('--end-rot', `${(Math.random() - 0.5) * 540}deg`);
+
+                document.body.appendChild(piece);
+            }
+        }
+
+        function clearGroundDebris() {
+            document.querySelectorAll('.ground-debris-piece').forEach(el => el.remove());
+        }
+
+        // 根據被撞擊次數累積顯示「不要」按鈕表面的裂痕與破損質感
+        function updateNoButtonCracks(hitCount) {
+            for (let i = 1; i <= 6; i++) {
+                const crackStage = document.getElementById(`crack-stage-${i}`);
+                if (crackStage) {
+                    if (i <= hitCount) {
+                        crackStage.classList.remove('hidden');
+                    } else {
+                        crackStage.classList.add('hidden');
+                    }
+                }
+            }
+
+            if (hitCount <= 0) {
+                noBtn.style.border = '';
+                noBtn.style.backgroundColor = '';
+            } else if (hitCount <= 2) {
+                noBtn.style.border = '1.5px dashed rgba(120, 113, 108, 0.45)';
+            } else if (hitCount <= 4) {
+                noBtn.style.border = '2px dashed rgba(87, 83, 78, 0.65)';
+                noBtn.style.backgroundColor = 'rgba(214, 211, 209, 0.92)';
+            } else {
+                noBtn.style.border = '2px dashed rgba(225, 29, 72, 0.55)';
+                noBtn.style.backgroundColor = 'rgba(231, 229, 228, 0.95)';
+            }
+        }
+
+        function evadeOrConvertNoButton(e) {
+            if (isNoConverted) {
+                return;
+            }
+            if (e && e.type === 'touchstart') {
+                e.preventDefault();
+            }
+            // 防止互換位置的瞬間滑鼠停在原地導致連續觸發兩次（換過去又換回來）
+            if (isBashingCooldown) return;
+            isBashingCooldown = true;
+            setTimeout(() => {
+                isBashingCooldown = false;
+            }, 340);
+
+            dodgeCount++;
+
+            // 記錄互換前的座標（FLIP 動畫起點）
+            const yesBefore = yesBtn.getBoundingClientRect();
+            const noBefore = noBtn.getBoundingClientRect();
+
+            // 第 7 次：最後一個否定選項徹底撞碎消失（爆擊 -999），只留下「好啊」並為右上角戴上歪斜皇冠
+            if (dodgeCount > 6) {
+                isNoConverted = true;
+                spawnDamageNumber(noBefore, true);
+                spawnShatterShards(noBefore, true);
+                noBtn.classList.add('hidden');
+
+                const yesAfter = yesBtn.getBoundingClientRect();
+                const yesDx = yesBefore.left - yesAfter.left;
+                const yesScale = 1.24;
+                yesBtn.style.setProperty('--yes-scale', yesScale.toString());
+
+                yesBtn.style.transition = 'none';
+                yesBtn.style.transform = `translateX(${yesDx}px) scale(${yesScale})`;
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        yesBtn.style.transition = 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
+                        yesBtn.style.transform = `translateX(0px) scale(${yesScale})`;
+                    });
+                });
+
+                // 戴上右上角歪斜皇冠
+                if (yesWinnerCrown) {
+                    yesWinnerCrown.classList.remove('hidden', 'animate-crown-wear');
+                    void yesWinnerCrown.offsetWidth;
+                    yesWinnerCrown.classList.add('animate-crown-wear');
+                }
+
+                setHamsterExpression('happy');
+                teaseHint.classList.remove('opacity-0');
+                teaseHint.classList.add('opacity-100');
+                teaseHint.textContent = '「不要」已經徹底碎光消失，只剩下王者「好啊 ❤️」囉 👑✨';
+                return;
+            }
+
+            // 一般撞擊：飄出紅色 -80 傷害數值＋噴出更多碎片並掉落在地上
+            spawnDamageNumber(noBefore, false);
+            spawnShatterShards(noBefore, false);
+
+            // 真正互換「好啊」與「不要」在 DOM 中的左右順序
+            buttonsSwapped = !buttonsSwapped;
+            if (buttonsSwapped) {
+                buttonsWrapper.insertBefore(noBtn, yesBtn);
+                yesBtn.style.setProperty('--bash-dir', '1');
+            } else {
+                buttonsWrapper.insertBefore(yesBtn, noBtn);
+                yesBtn.style.setProperty('--bash-dir', '-1');
+            }
+
+            // 記錄互換後的新座標並計算位移差，做出真實衝撞＋被撞飛對調位移動畫
+            const yesAfter = yesBtn.getBoundingClientRect();
+            const noAfter = noBtn.getBoundingClientRect();
+            const yesDx = yesBefore.left - yesAfter.left;
+            const noDx = noBefore.left - noAfter.left;
+
+            const yesScale = Math.min(1 + dodgeCount * 0.045, 1.24);
+            yesBtn.style.setProperty('--yes-scale', yesScale.toString());
+
+            // 取消過渡先放回原位，再以彈力動畫衝向新位置
+            yesBtn.style.transition = 'none';
+            noBtn.style.transition = 'none';
+            yesBtn.style.transform = `translateX(${yesDx}px) scale(${yesScale})`;
+            noBtn.style.transform = `translateX(${noDx}px)`;
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    yesBtn.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+                    noBtn.style.transition = 'transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    yesBtn.style.transform = `translateX(0px) scale(${yesScale})`;
+                    noBtn.style.transform = 'translateX(0px)';
+                });
+            });
+
+            // 觸發「不要」被撞裂震動效果
+            noBtn.classList.remove('animate-no-shatter');
+            void noBtn.offsetWidth;
+            noBtn.classList.add('animate-no-shatter');
+
+            // 顯示挑逗提示並更新小倉鼠表情
+            teaseHint.classList.remove('opacity-0');
+            teaseHint.classList.add('opacity-100');
+
+            if (dodgeCount <= 2) {
+                setHamsterExpression('surprised');
+            } else if (dodgeCount <= 4) {
+                setHamsterExpression('plead');
+            } else {
+                setHamsterExpression('sad');
+            }
+
+            updateNoButtonCracks(dodgeCount);
+            if (noBtnLabel) {
+                noBtnLabel.textContent = NO_BTN_PHRASES[dodgeCount - 1];
+            } else {
+                noBtn.textContent = NO_BTN_PHRASES[dodgeCount - 1];
+            }
+            teaseHint.textContent = TEASE_HINTS[dodgeCount - 1];
+        }
+
+        function resetFirstPageState() {
+            dodgeCount = 0;
+            buttonsSwapped = false;
+            isNoConverted = false;
+            isBashingCooldown = false;
+            clearGroundDebris();
+            updateNoButtonCracks(0);
+            buttonsWrapper.insertBefore(yesBtn, noBtn);
+            yesBtn.style.transition = '';
+            noBtn.style.transition = '';
+            yesBtn.style.setProperty('--yes-scale', '1');
+            yesBtn.style.transform = 'scale(1)';
+            if (yesWinnerCrown) {
+                yesWinnerCrown.classList.add('hidden');
+                yesWinnerCrown.classList.remove('animate-crown-wear');
+            }
+            noBtn.style.transform = '';
+            if (noBtnLabel) {
+                noBtnLabel.textContent = '不要 😢';
+            } else {
+                noBtn.textContent = '不要 😢';
+            }
+            noBtn.className = 'dodge-transition relative overflow-hidden z-30 px-6 py-3.5 rounded-2xl bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-bold text-base shadow-md active:scale-95 cursor-pointer whitespace-nowrap';
+            teaseHint.classList.remove('opacity-100');
+            teaseHint.classList.add('opacity-0');
+            setHamsterExpression('normal');
+        }
+
+        /**
+         * 6. 彩帶慶祝特效
+         */
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f43f5e', '#ec4899', '#facc15', '#fb7185', '#a855f7', '#38bdf8'];
+            const pieces = Array.from({ length: 85 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.4,
+                w: 7 + Math.random() * 6,
+                h: 5 + Math.random() * 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 4,
+                vy: 2.8 + Math.random() * 3.5,
+                rot: Math.random() * 360,
+                vrot: (Math.random() - 0.5) * 10
+            }));
+
+            let frames = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vrot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 135) {
+                    requestAnimationFrame(draw);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            draw();
+        }
+
+        /**
+         * 7. 第二頁：小倉鼠特派員聊天室與問答流程
+         */
+        function setHeaderHamsterMood(mood) {
+            const frown = document.getElementById('ai-hamster-frown');
+            const happy = document.getElementById('ai-hamster-happy');
+            const qBadge = document.getElementById('ai-hamster-question-badge');
+            if (mood === 'question') {
+                frown?.classList.remove('hidden');
+                happy?.classList.add('hidden');
+                qBadge?.classList.remove('hidden');
+            } else {
+                frown?.classList.add('hidden');
+                happy?.classList.remove('hidden');
+                qBadge?.classList.add('hidden');
+            }
+        }
+
+        function setChatStatusTyping(isTyping) {
+            if (!chatStatusText) return;
+            if (isTyping) {
+                chatStatusText.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span><span class="text-amber-600">小倉鼠正在輸入中...</span>`;
+            } else {
+                chatStatusText.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>小倉鼠・在線為您安排</span>`;
+            }
+        }
+
+        function scrollToChatBottom() {
+            if (!chatMessages) return;
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 60);
+        }
+
+        function showTypingIndicator() {
+            removeTypingIndicator();
+            setChatStatusTyping(true);
+            const row = document.createElement('div');
+            row.id = 'ai-typing-row';
+            row.className = 'flex items-end gap-2 msg-bubble-anim';
+            row.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center text-xs shrink-0">🐹</div>
+                <div class="bg-white border border-pink-100 px-3.5 py-2.5 rounded-2xl rounded-bl-sm shadow-2xs flex items-center gap-1">
+                    <span class="typing-dot w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                    <span class="typing-dot w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                    <span class="typing-dot w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                </div>
+            `;
+            chatMessages.appendChild(row);
+            scrollToChatBottom();
+        }
+
+        function removeTypingIndicator() {
+            document.getElementById('ai-typing-row')?.remove();
+            setChatStatusTyping(false);
+        }
+
+        function appendAiMessage(text) {
+            removeTypingIndicator();
+            const row = document.createElement('div');
+            row.className = 'flex items-end gap-2 msg-bubble-anim';
+            row.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center text-xs shrink-0 shadow-2xs">🐹</div>
+                <div class="max-w-[82%] bg-white border border-pink-100 text-stone-700 text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-2xl rounded-bl-sm shadow-2xs leading-relaxed text-left">
+                    ${text}
+                </div>
+            `;
+            chatMessages.appendChild(row);
+            scrollToChatBottom();
+        }
+
+        function appendUserMessage(text) {
+            const row = document.createElement('div');
+            row.className = 'flex justify-end msg-bubble-anim';
+            row.innerHTML = `
+                <div class="max-w-[80%] bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-sm leading-relaxed text-left">
+                    ${text}
+                </div>
+            `;
+            chatMessages.appendChild(row);
+            scrollToChatBottom();
+        }
+
+        // 步驟 0：詢問暱稱（提供姐姐、小美、大漂亮、都不是，我來告訴你）
+        function askNicknameQuestion() {
+            currentChatStep = 'nickname';
+            awaitingNicknameInput = false;
+            setHeaderHamsterMood('question');
+            chatTextInput.placeholder = '也可以直接選上方卡片，或在此輸入暱稱 ✨';
+
+            appendAiMessage(`${currentConfig.successMsg}<br>在開始安排完美約會之前，先告訴小倉鼠該怎麼稱呼妳好呢？🥰`);
+
+            const card = document.createElement('div');
+            card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-black text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">STEP 0 · 專屬稱呼</span>
+                    <span class="text-[11px] text-stone-400 font-medium">點擊選擇</span>
+                </div>
+                <p class="text-xs sm:text-sm font-extrabold text-stone-800">希望怎麼稱呼妳呢？</p>
+                <div class="grid grid-cols-1 gap-2" id="nickname-options-list">
+                    ${NICKNAME_OPTIONS.map(opt => `
+                        <button type="button" data-nick-id="${opt.id}"
+                            class="nick-opt-btn w-full flex items-center gap-2.5 p-2.5 rounded-xl border border-pink-100 hover:border-rose-300 hover:bg-rose-50/70 transition-all text-left cursor-pointer active:scale-[0.98]">
+                            <span class="text-lg shrink-0">${opt.icon}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs sm:text-sm font-extrabold text-stone-800">${opt.label}</div>
+                                <div class="text-[11px] text-stone-500 truncate">${opt.sub}</div>
+                            </div>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            chatMessages.appendChild(card);
+            scrollToChatBottom();
+
+            card.querySelectorAll('.nick-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = NICKNAME_OPTIONS.find(o => o.id === btn.dataset.nickId);
+                    if (!chosen) return;
+                    card.querySelectorAll('.nick-opt-btn').forEach(b => b.disabled = true);
+
+                    if (chosen.isCustom) {
+                        awaitingNicknameInput = true;
+                        appendUserMessage('都不是，我來告訴你 ✍️');
+                        showTypingIndicator();
+                        setTimeout(() => {
+                            appendAiMessage('好呀！請直接在<strong>下方對話窗</strong>輸入妳的專屬暱稱並傳送給我喔 👇💬');
+                            chatTextInput.placeholder = '請在這裡輸入妳的暱稱... ✍️';
+                            chatTextInput.focus();
+                        }, 450);
+                    } else {
+                        userNickname = chosen.value;
+                        awaitingNicknameInput = false;
+                        setHeaderHamsterMood('happy');
+                        appendUserMessage(`叫我「${userNickname}」就好囉 ${chosen.icon}`);
+                        showTypingIndicator();
+                        setTimeout(() => {
+                            appendAiMessage(`收到！<strong>${userNickname}</strong> 這個稱呼太好聽啦 💕 接下來幫我選 3 個小問題，我就立刻為妳手寫專屬邀請函！`);
+                            setTimeout(() => askQuestionStep1(), 550);
+                        }, 500);
+                    }
+                });
+            });
+        }
+
+        // 第一題：約會時段（單選 + 回到上一題）
+        function askQuestionStep1() {
+            currentChatStep = 'step1';
+            setHeaderHamsterMood('question');
+            chatTextInput.placeholder = '也可以在這裡補充想說的話 ✨';
+
+            const card = document.createElement('div');
+            card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-black text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">問題 1 / 3 · 約會時間</span>
+                    <button type="button" class="prev-step-btn text-[11px] font-bold text-stone-500 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 px-2.5 py-1 rounded-full transition-colors cursor-pointer">
+                        ← 回到上一題
+                    </button>
+                </div>
+                <p class="text-xs sm:text-sm font-extrabold text-stone-800">${userNickname}，這週末哪個時段最方便呢？</p>
+                <div class="space-y-2">
+                    ${TIME_OPTIONS.map(opt => `
+                        <button type="button" data-time-id="${opt.id}"
+                            class="time-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${selectedTimeOption?.id === opt.id ? 'border-rose-400 bg-rose-50' : 'border-pink-100 hover:border-rose-300 hover:bg-rose-50/70'} transition-all text-left cursor-pointer active:scale-[0.98]">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-lg shrink-0">${opt.icon}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-extrabold text-stone-800 truncate">${opt.label}</div>
+                                    <div class="text-[11px] text-stone-500 truncate">${opt.sub}</div>
+                                </div>
+                            </div>
+                            ${opt.badge ? `<span class="shrink-0 px-2 py-0.5 text-[10px] font-black rounded-full bg-amber-100 text-amber-700">${opt.badge}</span>` : ''}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            chatMessages.appendChild(card);
+            scrollToChatBottom();
+
+            card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
+                card.querySelectorAll('button').forEach(b => b.disabled = true);
+                appendUserMessage('← 想重新修改稱呼');
+                showTypingIndicator();
+                setTimeout(() => askNicknameQuestion(), 420);
+            });
+
+            card.querySelectorAll('.time-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = TIME_OPTIONS.find(o => o.id === btn.dataset.timeId);
+                    if (!chosen) return;
+                    selectedTimeOption = chosen;
+                    card.querySelectorAll('button').forEach(b => b.disabled = true);
+                    setHeaderHamsterMood('happy');
+                    appendUserMessage(chosen.replyMsg);
+                    showTypingIndicator();
+                    setTimeout(() => {
+                        appendAiMessage(chosen.aiReact);
+                        setTimeout(() => askQuestionStep2(), 550);
+                    }, 520);
+                });
+            });
+        }
+
+        // 第二題：約會行程（複選 + 回到上一題）
+        function askQuestionStep2() {
+            currentChatStep = 'step2';
+            setHeaderHamsterMood('question');
+
+            const card = document.createElement('div');
+            card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-black text-fuchsia-600 bg-fuchsia-50 px-2.5 py-0.5 rounded-full">問題 2 / 3 · 想做的事（可複選）</span>
+                    <button type="button" class="prev-step-btn text-[11px] font-bold text-stone-500 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 px-2.5 py-1 rounded-full transition-colors cursor-pointer">
+                        ← 回到上一題
+                    </button>
+                </div>
+                <p class="text-xs sm:text-sm font-extrabold text-stone-800">${userNickname}，約會那天最想做哪些事呢？</p>
+                <div class="space-y-2">
+                    ${ACTIVITY_OPTIONS.map(opt => {
+                        const isChecked = selectedActivities.some(a => a.id === opt.id);
+                        return `
+                        <button type="button" data-act-id="${opt.id}"
+                            class="act-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isChecked ? 'border-fuchsia-400 bg-fuchsia-50/80' : 'border-pink-100 hover:border-fuchsia-300'} transition-all text-left cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-lg shrink-0">${opt.icon}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-extrabold text-stone-800 truncate">${opt.label}</div>
+                                    <div class="text-[11px] text-stone-500 truncate">${opt.sub}</div>
+                                </div>
+                            </div>
+                            <span class="check-dot w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs font-black shrink-0 ${isChecked ? 'bg-fuchsia-500 border-fuchsia-500 text-white' : 'border-stone-300 text-transparent'}">✓</span>
+                        </button>
+                    `;}).join('')}
+                </div>
+                <button type="button" class="confirm-act-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-fuchsia-500 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition-all cursor-pointer">
+                    選好了，下一題 ✨
+                </button>
+            `;
+            chatMessages.appendChild(card);
+            scrollToChatBottom();
+
+            card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
+                card.querySelectorAll('button').forEach(b => b.disabled = true);
+                appendUserMessage('← 回到上一題重選時間');
+                showTypingIndicator();
+                setTimeout(() => askQuestionStep1(), 420);
+            });
+
+            card.querySelectorAll('.act-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const opt = ACTIVITY_OPTIONS.find(o => o.id === btn.dataset.actId);
+                    if (!opt) return;
+                    const idx = selectedActivities.findIndex(a => a.id === opt.id);
+                    const dot = btn.querySelector('.check-dot');
+                    if (idx >= 0) {
+                        selectedActivities.splice(idx, 1);
+                        btn.classList.remove('border-fuchsia-400', 'bg-fuchsia-50/80');
+                        btn.classList.add('border-pink-100');
+                        dot.classList.remove('bg-fuchsia-500', 'border-fuchsia-500', 'text-white');
+                        dot.classList.add('border-stone-300', 'text-transparent');
+                    } else {
+                        selectedActivities.push(opt);
+                        btn.classList.add('border-fuchsia-400', 'bg-fuchsia-50/80');
+                        btn.classList.remove('border-pink-100');
+                        dot.classList.add('bg-fuchsia-500', 'border-fuchsia-500', 'text-white');
+                        dot.classList.remove('border-stone-300', 'text-transparent');
+                    }
+                });
+            });
+
+            card.querySelector('.confirm-act-btn')?.addEventListener('click', () => {
+                if (selectedActivities.length === 0) {
+                    showToast('請至少選一個想做的行程喔 🍰');
+                    return;
+                }
+                card.querySelectorAll('button').forEach(b => b.disabled = true);
+                setHeaderHamsterMood('happy');
+                const names = selectedActivities.map(a => `${a.icon} ${a.label}`).join('、');
+                appendUserMessage(`我想安排：${names}`);
+                showTypingIndicator();
+                setTimeout(() => {
+                    appendAiMessage(`太會選了吧！${names} 聽起來就超級幸福 😍 接著最後一題小約定！`);
+                    setTimeout(() => askQuestionStep3(), 550);
+                }, 520);
+            });
+        }
+
+        // 第三題：絕對不會做的事（複選 + 回到上一題）
+        function askQuestionStep3() {
+            currentChatStep = 'step3';
+            setHeaderHamsterMood('question');
+
+            const card = document.createElement('div');
+            card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-black text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full">問題 3 / 3 · 約會公約（可複選）</span>
+                    <button type="button" class="prev-step-btn text-[11px] font-bold text-stone-500 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 px-2.5 py-1 rounded-full transition-colors cursor-pointer">
+                        ← 回到上一題
+                    </button>
+                </div>
+                <p class="text-xs sm:text-sm font-extrabold text-stone-800">希望對方在約會時「絕對不會做」哪些事？</p>
+                <div class="space-y-2">
+                    ${FORBIDDEN_OPTIONS.map(opt => {
+                        const isChecked = selectedForbiddens.some(f => f.id === opt.id);
+                        return `
+                        <button type="button" data-forb-id="${opt.id}"
+                            class="forb-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isChecked ? 'border-amber-400 bg-amber-50/80' : 'border-pink-100 hover:border-amber-300'} transition-all text-left cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-lg shrink-0">${opt.icon}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-extrabold text-stone-800 truncate">${opt.label}</div>
+                                    <div class="text-[11px] text-stone-500 truncate">${opt.sub}</div>
+                                </div>
+                            </div>
+                            <span class="check-dot w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs font-black shrink-0 ${isChecked ? 'bg-amber-500 border-amber-500 text-white' : 'border-stone-300 text-transparent'}">✓</span>
+                        </button>
+                    `;}).join('')}
+                </div>
+                <button type="button" class="confirm-forb-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition-all cursor-pointer">
+                    完成約定，生成專屬邀請函 💌
+                </button>
+            `;
+            chatMessages.appendChild(card);
+            scrollToChatBottom();
+
+            card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
+                card.querySelectorAll('button').forEach(b => b.disabled = true);
+                appendUserMessage('← 回到上一題重選行程');
+                showTypingIndicator();
+                setTimeout(() => askQuestionStep2(), 420);
+            });
+
+            card.querySelectorAll('.forb-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const opt = FORBIDDEN_OPTIONS.find(o => o.id === btn.dataset.forbId);
+                    if (!opt) return;
+                    const idx = selectedForbiddens.findIndex(f => f.id === opt.id);
+                    const dot = btn.querySelector('.check-dot');
+                    if (idx >= 0) {
+                        selectedForbiddens.splice(idx, 1);
+                        btn.classList.remove('border-amber-400', 'bg-amber-50/80');
+                        btn.classList.add('border-pink-100');
+                        dot.classList.remove('bg-amber-500', 'border-amber-500', 'text-white');
+                        dot.classList.add('border-stone-300', 'text-transparent');
+                    } else {
+                        selectedForbiddens.push(opt);
+                        btn.classList.add('border-amber-400', 'bg-amber-50/80');
+                        btn.classList.remove('border-pink-100');
+                        dot.classList.add('bg-amber-500', 'border-amber-500', 'text-white');
+                        dot.classList.remove('border-stone-300', 'text-transparent');
+                    }
+                });
+            });
+
+            card.querySelector('.confirm-forb-btn')?.addEventListener('click', () => {
+                if (selectedForbiddens.length === 0) {
+                    showToast('請至少勾選一項約會公約喔 🙅‍♂️');
+                    return;
+                }
+                card.querySelectorAll('button').forEach(b => b.disabled = true);
+                setHeaderHamsterMood('happy');
+                const names = selectedForbiddens.map(f => `${f.icon} ${f.label}`).join('、');
+                appendUserMessage(`我的約會公約：${names}`);
+                showTypingIndicator();
+                setTimeout(() => {
+                    appendAiMessage(`小倉鼠已經把 ${userNickname} 的所有願望都記下來囉！請小倉鼠親自為妳手寫一封正式約會邀請函 ✍️💛`);
+                    setTimeout(() => appendFinalSummaryCard(), 650);
+                }, 520);
+            });
+        }
+
+        // 完成三題後的總結確認卡，點擊後進入第三頁小倉鼠親筆寫信
+        function appendFinalSummaryCard() {
+            currentChatStep = 'summary';
+            const timeText = selectedTimeOption ? selectedTimeOption.label : '這週末兩天都可以';
+            const actText = selectedActivities.map(a => a.label).join('、');
+            const forbText = selectedForbiddens.map(f => f.label).join('、');
+
+            const card = document.createElement('div');
+            card.className = 'bg-gradient-to-br from-rose-50 via-white to-amber-50 border-2 border-rose-200 rounded-2xl p-4 shadow-md space-y-3 msg-bubble-anim text-left';
+            card.innerHTML = `
+                <div class="flex items-center justify-between border-b border-rose-100 pb-2">
+                    <span class="text-xs font-black text-rose-600">📋 ${userNickname} 的專屬約會排程單</span>
+                    <button type="button" id="reselect-options-btn" class="text-[11px] font-bold text-stone-500 hover:text-rose-600 underline cursor-pointer">
+                        重新調整
+                    </button>
+                </div>
+                <div class="space-y-1.5 text-xs text-stone-700">
+                    <div><span class="font-bold text-rose-500">🕒 約會時間：</span>${timeText}</div>
+                    <div><span class="font-bold text-fuchsia-600">🎡 想做的事：</span>${actText}</div>
+                    <div><span class="font-bold text-amber-600">🛡️ 絕對不做：</span>${forbText}</div>
+                    ${extraNoteText ? `<div><span class="font-bold text-pink-600">💬 額外備註：</span>${extraNoteText}</div>` : ''}
+                </div>
+                <button type="button" id="open-letter-page-btn"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>✍️</span>
+                    <span>查看小倉鼠親手寫的專屬邀請函</span>
+                </button>
+            `;
+            chatMessages.appendChild(card);
+            scrollToChatBottom();
+
+            card.querySelector('#reselect-options-btn')?.addEventListener('click', () => {
+                appendUserMessage('我想重新調整剛剛的選項 🔄');
+                showTypingIndicator();
+                setTimeout(() => askQuestionStep1(), 420);
+            });
+
+            card.querySelector('#open-letter-page-btn')?.addEventListener('click', () => {
+                openThirdPageLetter();
+            });
+        }
+
+        // 處理底部輸入框送出（支援輸入暱稱或補充備註）
+        chatInputForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = chatTextInput.value.trim();
+            if (!val) return;
+            chatTextInput.value = '';
+
+            if (!userNickname || awaitingNicknameInput || currentChatStep === 'nickname') {
+                userNickname = val;
+                awaitingNicknameInput = false;
+                setHeaderHamsterMood('happy');
+                appendUserMessage(`叫我「${userNickname}」就好囉 ✨`);
+                showTypingIndicator();
+                setTimeout(() => {
+                    appendAiMessage(`收到！<strong>${userNickname}</strong> 這個稱呼太可愛啦 💕 接下來幫我選 3 個小問題吧！`);
+                    setTimeout(() => askQuestionStep1(), 550);
+                }, 480);
+            } else {
+                extraNoteText = extraNoteText ? `${extraNoteText}；${val}` : val;
+                appendUserMessage(val);
+                showTypingIndicator();
+                setTimeout(() => {
+                    appendAiMessage(`小倉鼠已經把「${val}」貼心備註進約會邀請函裡囉 📝💛`);
+                }, 450);
+            }
+        });
+
+        function triggerCelebration() {
+            clearGroundDebris();
+            launchConfetti();
+            questionView.classList.add('hidden');
+            letterView.classList.add('hidden');
+            celebrationView.classList.remove('hidden');
+
+            // 重置聊天室並開始小倉鼠特派員問答
+            chatMessages.innerHTML = '';
+            userNickname = '';
+            awaitingNicknameInput = false;
+            selectedTimeOption = null;
+            selectedActivities = [];
+            selectedForbiddens = [];
+            extraNoteText = '';
+
+            showTypingIndicator();
+            setTimeout(() => {
+                askNicknameQuestion();
+            }, 450);
+        }
+
+        /**
+         * 8. 第三頁：小倉鼠親手寫信 -> 蓋黃愛心印章 -> 抱信投遞進粉紅郵筒 -> 小倉鼠開心雀躍 ->
+         *    郵差白鴿飛來取信放進郵差包 -> 沿 S 型軌跡降落至底部按鈕左上角並滑行至右上角停駐
+         */
+        function buildInvitationLetterText() {
+            const name = userNickname || '最可愛的妳';
+            const timeStr = selectedTimeOption ? selectedTimeOption.label : '這週末兩天都可以！';
+            const actStr = selectedActivities.length > 0
+                ? selectedActivities.map(a => a.label).join('、')
+                : '質感美食 & 甜點咖啡廳';
+            const forbStr = selectedForbiddens.length > 0
+                ? selectedForbiddens.map(f => f.label).join('、')
+                : '以上通通絕對不會發生！';
+
+            const lines = [
+                `親愛的 ${name}：`,
+                ``,
+                `謝謝妳點下了「好啊 ❤️」，這絕對是這週最讓人心動的好消息！`,
+                `小倉鼠已經幫妳把這週末的專屬約會行程仔細寫下來囉：`,
+                `📅 約會時間：${timeStr}`,
+                `✨ 期待行程：${actStr}`,
+                `🛡️ 滿分公約：${forbStr}`
+            ];
+
+            if (extraNoteText) {
+                lines.push(`💌 特別備註：${extraNoteText}`);
+            }
+
+            lines.push(
+                ``,
+                `這週末我會準時帶著滿滿的笑容去見妳，一起創造超棒的回憶吧！💛`
+            );
+
+            return lines.join('\n');
+        }
+
+        function startPigeonPickupAndSFlight() {
+            const pigeon = document.getElementById('postman-pigeon-carrier');
+            const bagLetter = document.getElementById('pigeon-bag-letter');
+            const mailboxEl = document.getElementById('scene-delivering-mailbox');
+            const letterActions = document.getElementById('letter-actions');
+            const copyBtn = document.getElementById('copy-letter-btn');
+            const flagGroup = document.getElementById('mailbox-flag-group');
+
+            if (!pigeon || !mailboxEl || !letterActions || !copyBtn) return;
+
+            if (pigeonAnimFrameId) {
+                cancelAnimationFrame(pigeonAnimFrameId);
+                pigeonAnimFrameId = null;
+            }
+
+            const containerRect = letterView.getBoundingClientRect();
+            const mailboxRect = mailboxEl.getBoundingClientRect();
+            const btnRect = copyBtn.getBoundingClientRect();
+
+            // 起點（右上角飛入）、信箱取信點、按鈕左上角降落點、按鈕右上角最終停駐點
+            const startX = containerRect.width + 32;
+            const startY = Math.max(24, mailboxRect.top - containerRect.top + 12);
+
+            const mailboxX = (mailboxRect.left - containerRect.left) + mailboxRect.width * 0.72;
+            const mailboxY = (mailboxRect.top - containerRect.top) + mailboxRect.height * 0.34;
+
+            const btnTopY = (btnRect.top - containerRect.top) - 6;
+            const btnLeftX = (btnRect.left - containerRect.left) + 18;
+            const btnRightX = (btnRect.right - containerRect.left) - 18;
+
+            pigeon.classList.remove('hidden');
+            bagLetter?.classList.add('hidden');
+            pigeon.style.left = `${startX}px`;
+            pigeon.style.top = `${startY}px`;
+            pigeon.style.transform = 'translate(-50%, -50%) scaleX(-1)';
+
+            const phase1Dur = 750;   // 飛到信箱旁
+            const phase2Dur = 450;   // 銜起信封放進郵差包，信箱旗子放下
+            const phase3Dur = 1450;  // 沿 S 型曲線飛往按鈕左上角
+            const phase4Dur = 650;   // 按鈕浮現，白鴿從按鈕左上角滑行到右上角
+
+            const t0 = performance.now();
+            let pickedUp = false;
+            let btnRevealed = false;
+
+            function step(now) {
+                const elapsed = now - t0;
+
+                if (elapsed < phase1Dur) {
+                    // 階段 1：從右上角飛向粉紅愛心郵筒
+                    const p = elapsed / phase1Dur;
+                    const ease = 1 - Math.pow(1 - p, 3);
+                    const x = startX + (mailboxX - startX) * ease;
+                    const y = startY + (mailboxY - startY) * ease - Math.sin(p * Math.PI) * 18;
+                    pigeon.style.left = `${x}px`;
+                    pigeon.style.top = `${y}px`;
+                    pigeon.style.transform = 'translate(-50%, -50%) scaleX(-1)';
+                } else if (elapsed < phase1Dur + phase2Dur) {
+                    // 階段 2：把信收進郵差包，郵筒小旗子放下
+                    if (!pickedUp) {
+                        pickedUp = true;
+                        bagLetter?.classList.remove('hidden');
+                        if (flagGroup) {
+                            flagGroup.classList.remove('animate-mailbox-flag');
+                            flagGroup.style.transform = 'rotate(55deg)';
+                        }
+                    }
+                    const p = (elapsed - phase1Dur) / phase2Dur;
+                    const bob = Math.sin(p * Math.PI * 2) * 4;
+                    pigeon.style.left = `${mailboxX}px`;
+                    pigeon.style.top = `${mailboxY + bob}px`;
+                } else if (elapsed < phase1Dur + phase2Dur + phase3Dur) {
+                    // 階段 3：背著郵差包沿 S 型軌跡飛往底部按鈕左上角
+                    const p = (elapsed - phase1Dur - phase2Dur) / phase3Dur;
+                    const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+                    const baseX = mailboxX + (btnLeftX - mailboxX) * ease;
+                    const sWaveX = Math.sin(p * Math.PI * 2) * 68;
+                    const x = baseX + sWaveX;
+                    const y = mailboxY + (btnTopY - mailboxY) * ease;
+
+                    // 根據水平移動方向翻轉白鴿朝向
+                    const dx = Math.cos(p * Math.PI * 2);
+                    const faceDir = dx >= 0 ? 1 : -1;
+                    pigeon.style.left = `${x}px`;
+                    pigeon.style.top = `${y}px`;
+                    pigeon.style.transform = `translate(-50%, -50%) scaleX(${faceDir})`;
+                } else if (elapsed < phase1Dur + phase2Dur + phase3Dur + phase4Dur) {
+                    // 階段 4：降落在按鈕左上角，讓一鍵複製按鈕浮現，接著平滑滑行至按鈕右上角
+                    if (!btnRevealed) {
+                        btnRevealed = true;
+                        letterActions.classList.remove('opacity-0', 'pointer-events-none');
+                        letterActions.classList.add('opacity-100');
+                    }
+                    const p = (elapsed - phase1Dur - phase2Dur - phase3Dur) / phase4Dur;
+                    const ease = 1 - Math.pow(1 - p, 3);
+                    const x = btnLeftX + (btnRightX - btnLeftX) * ease;
+                    const hopY = btnTopY - Math.sin(p * Math.PI) * 8;
+                    pigeon.style.left = `${x}px`;
+                    pigeon.style.top = `${hopY}px`;
+                    pigeon.style.transform = 'translate(-50%, -50%) scaleX(1)';
+                } else {
+                    // 最終停駐在按鈕右上角陪伴
+                    pigeon.style.left = `${btnRightX}px`;
+                    pigeon.style.top = `${btnTopY}px`;
+                    pigeon.style.transform = 'translate(-50%, -50%) scaleX(-1)';
+                    pigeonAnimFrameId = null;
+                    return;
+                }
+
+                pigeonAnimFrameId = requestAnimationFrame(step);
+            }
+
+            pigeonAnimFrameId = requestAnimationFrame(step);
+        }
+
+        function openThirdPageLetter() {
+            celebrationView.classList.add('hidden');
+            letterView.classList.remove('hidden');
+
+            if (letterTypingTimer) {
+                clearInterval(letterTypingTimer);
+                letterTypingTimer = null;
+            }
+            if (pigeonAnimFrameId) {
+                cancelAnimationFrame(pigeonAnimFrameId);
+                pigeonAnimFrameId = null;
+            }
+
+            const badge = document.getElementById('letter-writing-badge');
+            const sceneWriting = document.getElementById('scene-writing-hamster');
+            const sceneDeliver = document.getElementById('scene-delivering-mailbox');
+            const letterBody = document.getElementById('handwritten-letter-body');
+            const waxSeal = document.getElementById('letter-wax-seal');
+            const letterActions = document.getElementById('letter-actions');
+            const pigeon = document.getElementById('postman-pigeon-carrier');
+
+            // 重置第三頁初始狀態
+            badge.innerHTML = `<span class="animate-bounce">✍️</span> 小倉鼠親筆書寫中...`;
+            badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200 shadow-xs';
+            sceneWriting.classList.remove('hidden');
+            sceneDeliver.classList.add('hidden');
+            waxSeal.classList.add('hidden');
+            waxSeal.classList.remove('animate-stamp-slam');
+            letterActions.classList.add('opacity-0', 'pointer-events-none');
+            letterActions.classList.remove('opacity-100');
+            pigeon?.classList.add('hidden');
+
+            // 重置投遞與雀躍動畫狀態
+            const deliverGroup = document.getElementById('delivering-hamster-group');
+            const joySparkles = document.getElementById('hamster-joy-sparkles');
+            const mouthNormal = document.getElementById('deliver-mouth-normal');
+            const mouthCheer = document.getElementById('deliver-mouth-cheer');
+            const handNormal = document.getElementById('deliver-hand-normal');
+            const handsCheer = document.getElementById('deliver-hands-cheer');
+            const flagGroup = document.getElementById('mailbox-flag-group');
+
+            deliverGroup?.classList.remove('animate-hamster-joy-jump');
+            deliverGroup?.classList.add('animate-hamster-deliver');
+            joySparkles?.classList.add('hidden');
+            mouthNormal?.classList.remove('hidden');
+            mouthCheer?.classList.add('hidden');
+            handNormal?.classList.remove('hidden');
+            handsCheer?.classList.add('hidden');
+            if (flagGroup) {
+                flagGroup.style.transform = '';
+                flagGroup.classList.add('animate-mailbox-flag');
+            }
+
+            const fullLetter = buildInvitationLetterText();
+            letterBody.textContent = '';
+            let charIndex = 0;
+
+            letterTypingTimer = setInterval(() => {
+                if (charIndex < fullLetter.length) {
+                    letterBody.textContent += fullLetter.charAt(charIndex);
+                    charIndex++;
+                } else {
+                    clearInterval(letterTypingTimer);
+                    letterTypingTimer = null;
+
+                    // 1. 蓋下黃愛心火漆印章
+                    waxSeal.classList.remove('hidden');
+                    waxSeal.classList.add('animate-stamp-slam');
+
+                    // 2. 切換成小倉鼠抱信走向粉紅愛心郵筒投遞
+                    setTimeout(() => {
+                        sceneWriting.classList.add('hidden');
+                        sceneDeliver.classList.remove('hidden');
+
+                        // 3. 投遞完成後信箱舉旗，小倉鼠開心地雀躍跳動
+                        setTimeout(() => {
+                            badge.innerHTML = `<span>📮</span> 專屬邀請函已成功完成囉`;
+                            badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-xs';
+
+                            deliverGroup?.classList.remove('animate-hamster-deliver');
+                            deliverGroup?.classList.add('animate-hamster-joy-jump');
+                            joySparkles?.classList.remove('hidden');
+                            mouthNormal?.classList.add('hidden');
+                            mouthCheer?.classList.remove('hidden');
+                            handNormal?.classList.add('hidden');
+                            handsCheer?.classList.remove('hidden');
+
+                            // 4. 郵差白鴿飛來收信並沿 S 型飛到底部按鈕，最後顯示一鍵複製按鈕
+                            setTimeout(() => {
+                                startPigeonPickupAndSFlight();
+                            }, 450);
+                        }, 1650);
+                    }, 600);
+                }
+            }, 34);
+        }
+
+        /**
+         * 9. 剪貼簿複製（使用 document.execCommand 確保在 iframe 內相容）與 Toast
+         */
+        function copyTextToClipboard(text, successHint) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successHint);
+            } catch (err) {
+                showToast('複製失敗，請手動長按文字複製喔 💛');
+            }
+            document.body.removeChild(textarea);
+        }
+
         let toastTimer = null;
         function showToast(msg) {
             if (!toastBox) return;
@@ -996,1001 +2377,87 @@
             toastTimer = setTimeout(() => {
                 toastBox.classList.add('opacity-0', '-translate-y-3');
                 toastBox.classList.remove('opacity-100', 'translate-y-0');
-            }, 2200);
+            }, 2400);
         }
 
         /**
-         * 2. 「不要」按鈕閃躲與變身邏輯（確保滑鼠靠近與點擊皆閃躲，變身後需親手點擊才跳頁）
+         * 10. 事件綁定與初始化
          */
-        function evadeOrConvertNoButton(e) {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-
-            // 已變身成第二顆「好啊 ❤️」後：鼠標靠近不觸發跳頁，只有點擊事件且超過防誤觸保護時間才進入第二頁
-            if (isNoConvertedToYes) {
-                if (!e || e.type === 'mouseenter') return;
-                if (Date.now() < convertLockUntil) return;
-                triggerCelebration();
-                return;
-            }
-
-            // 防止 mouseenter 與 touchstart/click 在極短時間內連續觸發兩次
-            const now = Date.now();
-            if (now - lastDodgeTimestamp < 180) return;
-            lastDodgeTimestamp = now;
-
-            dodgeCount++;
-
-            // 每次閃躲讓「好啊」按鈕稍微放大一點
-            const yesScale = Math.min(1 + dodgeCount * 0.06, 1.32);
-            yesBtn.style.transform = `scale(${yesScale})`;
-
-            // 更新挑逗提示字
-            const hintText = TEASE_HINTS[Math.min(dodgeCount - 1, TEASE_HINTS.length - 1)];
-            teaseHint.textContent = hintText;
-            teaseHint.classList.remove('opacity-0');
-            teaseHint.classList.add('opacity-100');
-
-            // 達到 MAX_DODGES + 1 次點擊時，將「不要」變身成第二顆「好啊 ❤️」並回到卡片內
-            if (dodgeCount > MAX_DODGES) {
-                isNoConvertedToYes = true;
-                convertLockUntil = Date.now() + 450; // 避免手機點擊變身瞬間同一根手指誤觸跳頁
-
-                const wrapper = document.getElementById('buttons-wrapper');
-                if (wrapper && noBtn.parentElement !== wrapper) {
-                    wrapper.appendChild(noBtn);
-                }
-                noBtn.style.position = '';
-                noBtn.style.left = '';
-                noBtn.style.top = '';
-                noBtn.style.margin = '';
-                noBtn.className = 'z-20 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-pink-500 to-rose-500 hover:opacity-95 text-white font-extrabold text-lg shadow-lg shadow-rose-300/60 active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer';
-                noBtn.innerHTML = '<span>好啊</span><span class="text-xl">❤️</span>';
-
-                // 只剩下「好啊」時，小倉鼠立刻破涕為笑變成超開心笑眼！
-                setFirstPageHamsterMood('happy');
-                teaseHint.textContent = '小倉鼠破涕為笑啦！快點任一顆「好啊」出發吧 🥰✨';
-                return;
-            }
-
-            // 第 1~2 次：無眼淚驚訝；第 3~4 次：委屈泛淚；第 5~6 次：傷心大哭
-            if (dodgeCount <= 2) {
-                setFirstPageHamsterMood('surprised');
-            } else if (dodgeCount <= 4) {
-                setFirstPageHamsterMood('plead');
-            } else {
-                setFirstPageHamsterMood('sad');
-            }
-
-            // 更新「不要」按鈕求饒文字
-            noBtn.textContent = NO_BTN_PHRASES[(dodgeCount - 1) % NO_BTN_PHRASES.length];
-
-            // 將按鈕移到 document.body 根層級，避免受到 glass-card 的 backdrop-filter 與 overflow-hidden 裁切
-            if (noBtn.parentElement !== document.body) {
-                document.body.appendChild(noBtn);
-            }
-
-            const btnRect = noBtn.getBoundingClientRect();
-            const yesRect = yesBtn.getBoundingClientRect();
-            const viewportW = window.innerWidth;
-            const viewportH = window.innerHeight;
-            const margin = 16;
-
-            const maxX = Math.max(margin, viewportW - btnRect.width - margin);
-            const maxY = Math.max(margin, viewportH - btnRect.height - margin);
-
-            let nextX = margin;
-            let nextY = margin;
-
-            // 嘗試尋找不會重疊到「好啊」按鈕的安全隨機座標
-            for (let attempt = 0; attempt < 25; attempt++) {
-                const candidateX = margin + Math.random() * (maxX - margin);
-                const candidateY = margin + Math.random() * (maxY - margin);
-
-                const overlapX = candidateX < yesRect.right + 16 && candidateX + btnRect.width > yesRect.left - 16;
-                const overlapY = candidateY < yesRect.bottom + 16 && candidateY + btnRect.height > yesRect.top - 16;
-
-                if (!overlapX || !overlapY) {
-                    nextX = candidateX;
-                    nextY = candidateY;
-                    break;
-                }
-                nextX = candidateX;
-                nextY = candidateY;
-            }
-
-            noBtn.style.position = 'fixed';
-            noBtn.style.left = `${Math.round(nextX)}px`;
-            noBtn.style.top = `${Math.round(nextY)}px`;
-            noBtn.style.margin = '0';
-        }
-
-        // 綁定「不要」按鈕事件（滑鼠靠近、點擊、觸控皆閃躲）
         noBtn.addEventListener('mouseenter', evadeOrConvertNoButton);
         noBtn.addEventListener('click', evadeOrConvertNoButton);
         noBtn.addEventListener('touchstart', evadeOrConvertNoButton, { passive: false });
 
-        // 點擊「好啊」進入第二頁
         yesBtn.addEventListener('click', () => {
             triggerCelebration();
         });
 
-        /**
-         * 3. 第二頁：小倉鼠特派員聊天室邏輯（先問暱稱 -> 3題問答 -> 補充備註 -> 確認單）
-         */
-        let girlNickname = '';              // 女生輸入的暱稱
-        let awaitingNickname = true;        // 是否正在等待女生輸入暱稱
-        let selectedTime = null;            // 第一題單選結果物件
-        let selectedActivities = [];      // 第二題複選結果陣列
-        let selectedForbidden = null;       // 第三題單選結果物件
-        let userExtraNotes = [];            // 自由輸入的補充備註
-        let chatTimers = [];                // 管理所有非同步打字延遲計時器
-        let currentAIHamsterMood = 'happy'; // 'frown' (提問疑問＋冒問號) 或 'happy' (確認開心)
+        backToQuestionBtn.addEventListener('click', () => {
+            celebrationView.classList.add('hidden');
+            letterView.classList.add('hidden');
+            questionView.classList.remove('hidden');
+            resetFirstPageState();
+        });
 
-        const aiHamsterFrown = document.getElementById('ai-hamster-frown');
-        const aiHamsterHappy = document.getElementById('ai-hamster-happy');
-        const aiHamsterQuestionBadge = document.getElementById('ai-hamster-question-badge');
-        const chatStatusText = document.getElementById('chat-status-text');
-
-        // 切換第二頁頂部小倉鼠特派員頭像表情
-        function setAIHamsterMood(mood) {
-            currentAIHamsterMood = mood;
-            if (!aiHamsterFrown || !aiHamsterHappy) return;
-            if (mood === 'frown') {
-                aiHamsterFrown.classList.remove('hidden');
-                aiHamsterHappy.classList.add('hidden');
-                if (aiHamsterQuestionBadge) aiHamsterQuestionBadge.classList.remove('hidden');
-            } else {
-                aiHamsterFrown.classList.add('hidden');
-                aiHamsterHappy.classList.remove('hidden');
-                if (aiHamsterQuestionBadge) aiHamsterQuestionBadge.classList.add('hidden');
-            }
-        }
-
-        // 產生頭像內的小倉鼠 SVG 字串（用於對話氣泡旁）
-        function getMiniHamsterSVG() {
-            return `
-                <svg viewBox="0 0 100 100" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="24" cy="26" r="12" fill="#E6A15C" stroke="#C87D3B" stroke-width="2.5"/>
-                    <circle cx="24" cy="26" r="7" fill="#FBCFE8"/>
-                    <circle cx="76" cy="26" r="12" fill="#E6A15C" stroke="#C87D3B" stroke-width="2.5"/>
-                    <circle cx="76" cy="26" r="7" fill="#FBCFE8"/>
-                    <path d="M18 48 C18 24, 82 24, 82 48 C88 64, 84 86, 50 90 C16 86, 12 64, 18 48 Z" fill="#F6BD7A" stroke="#C87D3B" stroke-width="2.5"/>
-                    <path d="M22 56 C22 44, 78 44, 78 56 C82 70, 76 84, 50 87 C24 84, 18 70, 22 56 Z" fill="#FFFDF9"/>
-                    <ellipse cx="28" cy="60" rx="7" ry="4.5" fill="#FDA4AF" opacity="0.8"/>
-                    <ellipse cx="72" cy="60" rx="7" ry="4.5" fill="#FDA4AF" opacity="0.8"/>
-                    <path d="M29 52 Q36 42 43 52" stroke="#3B2314" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-                    <path d="M57 52 Q64 42 71 52" stroke="#3B2314" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-                    <circle cx="36" cy="50" r="9.5" fill="#FFFFFF" fill-opacity="0.15" stroke="#1F2937" stroke-width="2.4"/>
-                    <circle cx="64" cy="50" r="9.5" fill="#FFFFFF" fill-opacity="0.15" stroke="#1F2937" stroke-width="2.4"/>
-                    <path d="M45.5 49.5 Q50 47 54.5 49.5" stroke="#1F2937" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-                    <ellipse cx="50" cy="56" rx="3" ry="2.2" fill="#FB7185"/>
-                    <path d="M44 63 Q50 70 56 63" stroke="#3B2314" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-                </svg>
-            `;
-        }
-
-        function scheduleChatTask(fn, delay) {
-            const id = setTimeout(fn, delay);
-            chatTimers.push(id);
-            return id;
-        }
-
-        function clearAllChatTimers() {
-            chatTimers.forEach(id => clearTimeout(id));
-            chatTimers = [];
-        }
-
-        function getCurrentTimeStr() {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            return `${hh}:${mm}`;
-        }
-
-        function scrollToChatBottom() {
-            requestAnimationFrame(() => {
-                chatMessages.scrollTo({
-                    top: chatMessages.scrollHeight,
-                    behavior: 'smooth'
-                });
-            });
-        }
-
-        function formatBoldMarkdown(text) {
-            return text
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/\*\*(.+?)\*\*/g, '<strong class="font-extrabold text-rose-600">$1</strong>')
-                .replace(/\n/g, '<br>');
-        }
-
-        // 新增右側使用者（女生）訊息氣泡
-        function appendUserBubble(text, isRead = true) {
-            const row = document.createElement('div');
-            row.className = 'msg-bubble-anim flex items-end justify-end gap-1.5';
-            row.innerHTML = `
-                <div class="flex flex-col items-end text-[10px] text-stone-400 leading-tight mb-0.5 shrink-0">
-                    ${isRead ? '<span class="text-rose-400 font-bold">已讀</span>' : ''}
-                    <span>${getCurrentTimeStr()}</span>
-                </div>
-                <div class="max-w-[75%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-r from-rose-500 to-pink-500 text-white text-xs sm:text-sm font-medium shadow-sm leading-relaxed break-words">
-                    ${formatBoldMarkdown(text)}
-                </div>
-            `;
-            chatMessages.appendChild(row);
-            scrollToChatBottom();
-        }
-
-        // 新增左側小倉鼠特派員訊息氣泡
-        function appendPartnerBubble(text) {
-            const row = document.createElement('div');
-            row.className = 'msg-bubble-anim flex items-end justify-start gap-2';
-            row.innerHTML = `
-                <div class="w-8 h-8 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0 shadow-2xs">
-                    ${getMiniHamsterSVG()}
-                </div>
-                <div class="max-w-[76%] px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-pink-100 text-stone-700 text-xs sm:text-sm font-medium shadow-xs leading-relaxed break-words">
-                    ${formatBoldMarkdown(text)}
-                </div>
-                <span class="text-[10px] text-stone-400 mb-0.5 shrink-0">${getCurrentTimeStr()}</span>
-            `;
-            chatMessages.appendChild(row);
-            scrollToChatBottom();
-        }
-
-        // 顯示「小倉鼠正在輸入中...」氣泡
-        function appendTypingBubble() {
-            const id = `typing-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-            if (chatStatusText) {
-                chatStatusText.innerHTML = `
-                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
-                    <span class="text-rose-500 font-bold">小倉鼠正在輸入中...</span>
-                `;
-            }
-            const row = document.createElement('div');
-            row.id = id;
-            row.className = 'msg-bubble-anim flex items-end justify-start gap-2';
-            row.innerHTML = `
-                <div class="w-8 h-8 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0">
-                    ${getMiniHamsterSVG()}
-                </div>
-                <div class="px-4 py-3 rounded-2xl rounded-bl-sm bg-white border border-pink-100 shadow-xs flex items-center gap-1.5">
-                    <span class="typing-dot w-2 h-2 rounded-full bg-rose-400"></span>
-                    <span class="typing-dot w-2 h-2 rounded-full bg-pink-400"></span>
-                    <span class="typing-dot w-2 h-2 rounded-full bg-amber-400"></span>
-                </div>
-            `;
-            chatMessages.appendChild(row);
-            scrollToChatBottom();
-            return id;
-        }
-
-        function removeElementById(id) {
-            const el = document.getElementById(id);
-            if (el) el.remove();
-            if (chatStatusText) {
-                chatStatusText.innerHTML = `
-                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>小倉鼠・在線為您安排</span>
-                `;
-            }
-        }
-
-        // 渲染嚴格單選題卡（Step 1 時間、Step 3 約會禁令）
-        function appendSingleChoiceCard({ stepBadge, title, options, onSelect }) {
-            let locked = false;
-            const card = document.createElement('div');
-            card.className = 'msg-bubble-anim bg-white rounded-2xl border border-rose-200/80 p-3.5 shadow-sm space-y-2.5 ml-10';
-
-            const optionsHtml = options.map(opt => `
-                <button type="button" data-opt-id="${opt.id}"
-                    class="choice-opt-btn w-full text-left px-3 py-2.5 rounded-xl border border-pink-100 bg-rose-50/40 hover:bg-rose-100/70 hover:border-rose-300 transition-all flex items-center justify-between gap-2 cursor-pointer">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-lg shrink-0">${opt.icon}</span>
-                        <div class="min-w-0">
-                            <div class="text-xs sm:text-sm font-extrabold text-stone-800 truncate">${opt.label}</div>
-                            <div class="text-[11px] text-stone-500 truncate">${opt.sub}</div>
-                        </div>
-                    </div>
-                    ${opt.badge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-400 to-rose-500 text-white shrink-0 shadow-2xs">${opt.badge}</span>` : ''}
-                </button>
-            `).join('');
-
-            card.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-black tracking-wider px-2 py-0.5 rounded-md bg-rose-100 text-rose-600">${stepBadge}</span>
-                    <span class="status-tag text-[10px] font-bold text-stone-400">請單選一項</span>
-                </div>
-                <div class="text-xs sm:text-sm font-extrabold text-stone-800">${title}</div>
-                <div class="space-y-1.5">${optionsHtml}</div>
-            `;
-
-            const buttons = card.querySelectorAll('.choice-opt-btn');
-            buttons.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (locked) return;
-                    locked = true;
-
-                    const chosenId = btn.getAttribute('data-opt-id');
-                    const chosenObj = options.find(o => o.id === chosenId);
-
-                    const statusTag = card.querySelector('.status-tag');
-                    if (statusTag) {
-                        statusTag.textContent = '已鎖定選擇 ✓';
-                        statusTag.className = 'status-tag text-[10px] font-extrabold text-emerald-600';
-                    }
-
-                    buttons.forEach(b => {
-                        b.disabled = true;
-                        b.classList.remove('cursor-pointer', 'hover:bg-rose-100/70', 'hover:border-rose-300');
-                        if (b === btn) {
-                            b.className = 'choice-opt-btn w-full text-left px-3 py-2.5 rounded-xl border-2 border-rose-500 bg-rose-50 flex items-center justify-between gap-2';
-                        } else {
-                            b.classList.add('opacity-45');
-                        }
-                    });
-
-                    onSelect(chosenObj);
-                });
-            });
-
-            chatMessages.appendChild(card);
-            scrollToChatBottom();
-        }
-
-        // 渲染複選題卡（Step 2 精選行程）
-        function appendMultiChoiceCard({ stepBadge, title, options, onConfirm }) {
-            let locked = false;
-            const selectedIds = new Set();
-            const card = document.createElement('div');
-            card.className = 'msg-bubble-anim bg-white rounded-2xl border border-rose-200/80 p-3.5 shadow-sm space-y-2.5 ml-10';
-
-            const optionsHtml = options.map(opt => `
-                <button type="button" data-opt-id="${opt.id}"
-                    class="multi-opt-btn w-full text-left px-3 py-2.5 rounded-xl border border-pink-100 bg-rose-50/40 hover:bg-rose-100/60 transition-all flex items-center justify-between gap-2 cursor-pointer">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-lg shrink-0">${opt.icon}</span>
-                        <div class="min-w-0">
-                            <div class="text-xs sm:text-sm font-extrabold text-stone-800 truncate">${opt.label}</div>
-                            <div class="text-[11px] text-stone-500 truncate">${opt.sub}</div>
-                        </div>
-                    </div>
-                    <span class="check-box w-5 h-5 rounded-md border-2 border-rose-300 bg-white flex items-center justify-center text-white text-xs font-black shrink-0 transition-colors">
-                        ✓
-                    </span>
-                </button>
-            `).join('');
-
-            card.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-black tracking-wider px-2 py-0.5 rounded-md bg-pink-100 text-pink-600">${stepBadge}</span>
-                    <span class="status-tag text-[10px] font-bold text-stone-400">可複選多項</span>
-                </div>
-                <div class="text-xs sm:text-sm font-extrabold text-stone-800">${title}</div>
-                <div class="space-y-1.5">${optionsHtml}</div>
-                <button type="button" class="confirm-multi-btn w-full py-2.5 rounded-xl bg-stone-200 text-stone-400 font-extrabold text-xs sm:text-sm transition-all cursor-not-allowed" disabled>
-                    請至少勾選 1 個行程 ✨
-                </button>
-            `;
-
-            const optBtns = card.querySelectorAll('.multi-opt-btn');
-            const confirmBtn = card.querySelector('.confirm-multi-btn');
-
-            optBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (locked) return;
-                    const id = btn.getAttribute('data-opt-id');
-                    const box = btn.querySelector('.check-box');
-
-                    if (selectedIds.has(id)) {
-                        selectedIds.delete(id);
-                        btn.classList.remove('border-rose-500', 'bg-rose-50', 'border-2');
-                        btn.classList.add('border-pink-100', 'bg-rose-50/40');
-                        box.classList.remove('bg-rose-500', 'border-rose-500');
-                        box.classList.add('bg-white', 'border-rose-300');
-                    } else {
-                        selectedIds.add(id);
-                        btn.classList.remove('border-pink-100', 'bg-rose-50/40');
-                        btn.classList.add('border-2', 'border-rose-500', 'bg-rose-50');
-                        box.classList.remove('bg-white', 'border-rose-300');
-                        box.classList.add('bg-rose-500', 'border-rose-500');
-                    }
-
-                    if (selectedIds.size > 0) {
-                        confirmBtn.disabled = false;
-                        confirmBtn.className = 'confirm-multi-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-98 transition-all cursor-pointer';
-                        confirmBtn.textContent = `確認送出已選行程 (${selectedIds.size} 項) ✨`;
-                    } else {
-                        confirmBtn.disabled = true;
-                        confirmBtn.className = 'confirm-multi-btn w-full py-2.5 rounded-xl bg-stone-200 text-stone-400 font-extrabold text-xs sm:text-sm transition-all cursor-not-allowed';
-                        confirmBtn.textContent = '請至少勾選 1 個行程 ✨';
-                    }
-                });
-            });
-
-            confirmBtn.addEventListener('click', () => {
-                if (locked || selectedIds.size === 0) return;
-                locked = true;
-
-                const statusTag = card.querySelector('.status-tag');
-                if (statusTag) {
-                    statusTag.textContent = '已鎖定行程 ✓';
-                    statusTag.className = 'status-tag text-[10px] font-extrabold text-emerald-600';
-                }
-
-                optBtns.forEach(b => {
-                    b.disabled = true;
-                    b.classList.remove('cursor-pointer', 'hover:bg-rose-100/60');
-                    if (!selectedIds.has(b.getAttribute('data-opt-id'))) {
-                        b.classList.add('opacity-45');
-                    }
-                });
-
-                confirmBtn.disabled = true;
-                confirmBtn.className = 'confirm-multi-btn w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-xs';
-                confirmBtn.textContent = '✓ 已確認並送出行程清單';
-
-                const chosenList = options.filter(o => selectedIds.has(o.id));
-                onConfirm(chosenList);
-            });
-
-            chatMessages.appendChild(card);
-            scrollToChatBottom();
-        }
-
-        // 渲染最終「✨ AI 約會排程確認單」＋ 底部「🐹 確認行程邀請函製作 ✍️」按鈕
-        function appendFinalSummaryCard() {
-            const existing = document.getElementById('final-summary-card');
-            if (existing) existing.remove();
-
-            const callName = girlNickname || '親愛的妳';
-            const timeText = selectedTime ? selectedTime.label : '待定';
-            const actText = selectedActivities.length > 0
-                ? selectedActivities.map(a => a.label).join('、')
-                : '專屬浪漫行程';
-            const ruleText = selectedForbidden ? selectedForbidden.label : '全心陪伴';
-            const hasNotes = userExtraNotes.length > 0;
-
-            const card = document.createElement('div');
-            card.id = 'final-summary-card';
-            card.className = 'msg-bubble-anim bg-gradient-to-br from-white via-rose-50/70 to-amber-50/80 rounded-2xl border-2 border-rose-300 p-4 shadow-md space-y-3 ml-6';
-            card.innerHTML = `
-                <div class="flex items-center justify-between border-b border-rose-200/70 pb-2">
-                    <span class="text-xs sm:text-sm font-black text-rose-600 flex items-center gap-1.5">
-                        <span>✨</span> AI 約會排程確認單
-                    </span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700">
-                        已建檔完成
-                    </span>
-                </div>
-
-                <div class="space-y-2 text-xs sm:text-sm text-stone-700">
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="text-stone-400 font-bold shrink-0">👑 專屬女主角</span>
-                        <span class="font-extrabold text-rose-600 text-right">${callName}</span>
-                    </div>
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="text-stone-400 font-bold shrink-0">🗓️ 預約時段</span>
-                        <span class="font-extrabold text-stone-800 text-right">${timeText}</span>
-                    </div>
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="text-stone-400 font-bold shrink-0">🎡 精選行程</span>
-                        <span class="font-extrabold text-stone-800 text-right">${actText}</span>
-                    </div>
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="text-stone-400 font-bold shrink-0">🚫 約會守則</span>
-                        <span class="font-extrabold text-rose-600 text-right">${ruleText}</span>
-                    </div>
-                    ${hasNotes ? `
-                    <div class="pt-1.5 border-t border-rose-200/60 flex items-start justify-between gap-2">
-                        <span class="text-stone-400 font-bold shrink-0">📝 專屬備註</span>
-                        <span class="font-extrabold text-amber-700 text-right">${userExtraNotes.join('、')}</span>
-                    </div>` : ''}
-                </div>
-
-                <div class="pt-1 flex flex-col gap-2">
-                    <button id="make-invitation-btn" type="button"
-                        class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 hover:opacity-95 text-white font-black text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                        <span>🐹 確認行程邀請函製作 ✍️</span>
-                    </button>
-                    <button id="reselect-options-btn" type="button"
-                        class="w-full py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-500 border border-rose-200 font-bold text-xs transition-all flex items-center justify-center gap-1 cursor-pointer">
-                        <span>🔄 重新選擇</span>
-                    </button>
-                </div>
-            `;
-
-            chatMessages.appendChild(card);
-            scrollToChatBottom();
-
-            const makeBtn = card.querySelector('#make-invitation-btn');
-            if (makeBtn) {
-                makeBtn.addEventListener('click', () => {
-                    openThirdPageLetter();
-                });
-            }
-
-            const reselectBtn = card.querySelector('#reselect-options-btn');
-            if (reselectBtn) {
-                reselectBtn.addEventListener('click', () => {
-                    startChatSequence();
-                });
-            }
-        }
-
-        // 進入第二頁並啟動對話流程（Step 0 先詢問女生暱稱）
-        function triggerCelebration() {
-            if (noBtn && noBtn.parentElement === document.body) {
-                noBtn.classList.add('hidden');
-            }
-            questionView.classList.add('hidden');
+        backToChatBtn.addEventListener('click', () => {
+            if (letterTypingTimer) clearInterval(letterTypingTimer);
+            if (pigeonAnimFrameId) cancelAnimationFrame(pigeonAnimFrameId);
             letterView.classList.add('hidden');
             celebrationView.classList.remove('hidden');
+            scrollToChatBottom();
+        });
 
-            launchConfetti();
-            startChatSequence();
-        }
+        copyLetterBtn.addEventListener('click', () => {
+            const letterText = buildInvitationLetterText();
+            copyTextToClipboard(letterText, '已複製專屬邀請函！快去 Line 貼傳給他吧 💌✨');
+        });
 
-        function startChatSequence() {
-            clearAllChatTimers();
-            girlNickname = '';
-            awaitingNickname = true;
-            selectedTime = null;
-            selectedActivities = [];
-            selectedForbidden = null;
-            userExtraNotes = [];
-            chatMessages.innerHTML = '';
+        // 設定彈窗控制
+        openSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        });
 
-            const chatTextInputEl = document.getElementById('chat-text-input');
-            if (chatTextInputEl) {
-                chatTextInputEl.value = '';
-                chatTextInputEl.placeholder = '請在這裡輸入妳的暱稱喔 ✨';
-            }
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        });
 
-            setAIHamsterMood('happy');
-            appendUserBubble('好啊 ❤️', true);
-
-            scheduleChatTask(() => {
-                const t0 = appendTypingBubble();
-                scheduleChatTask(() => {
-                    removeElementById(t0);
-                    setAIHamsterMood('frown');
-                    appendPartnerBubble('太棒啦！！歡迎來到「浪漫約會專屬排程系統」🐹✨\n在開始安排約會之前，請問應該怎麼稱呼妳呢？請在**下方對話框**輸入妳的暱稱喔～ 💕');
-                    if (chatTextInputEl) {
-                        chatTextInputEl.focus();
-                    }
-                }, 650);
-            }, 250);
-        }
-
-        // 當女生輸入完暱稱後，接續進行三階段問答流程
-        function proceedToDateQuestions(nickname) {
-            scheduleChatTask(() => {
-                const t1 = appendTypingBubble();
-                scheduleChatTask(() => {
-                    removeElementById(t1);
-                    setAIHamsterMood('happy');
-                    appendPartnerBubble(`哈囉 **${nickname}** 妳好呀！這個名字聽起來也太可愛、太有氣質了吧 🥰✨\n小倉鼠特派員很榮幸為妳服務！接下來請幫我確認三個約會小問題，首先第一題：`);
-
-                    scheduleChatTask(() => {
-                        setAIHamsterMood('frown');
-                        appendSingleChoiceCard({
-                            stepBadge: 'Step 1 / 3 · 預約時段',
-                            title: '這週末哪個時段最適合一起約會呢？🗓️',
-                            options: TIME_OPTIONS,
-                            onSelect: (chosenTime) => {
-                                selectedTime = chosenTime;
-                                appendUserBubble(chosenTime.replyMsg, true);
-
-                                scheduleChatTask(() => {
-                                    const t2 = appendTypingBubble();
-                                    scheduleChatTask(() => {
-                                        removeElementById(t2);
-                                        setAIHamsterMood('happy');
-                                        appendPartnerBubble(chosenTime.aiReact);
-
-                                        scheduleChatTask(() => {
-                                            const t3 = appendTypingBubble();
-                                            scheduleChatTask(() => {
-                                                removeElementById(t3);
-                                                setAIHamsterMood('frown');
-                                                appendPartnerBubble(`接著進入第二題！這次約會 **${nickname}** 最想體驗哪些行程呢？（可以複選多個喔 💕）`);
-
-                                                scheduleChatTask(() => {
-                                                    appendMultiChoiceCard({
-                                                        stepBadge: 'Step 2 / 3 · 精選行程（複選）',
-                                                        title: '想安排哪些浪漫約會行程？🎡',
-                                                        options: ACTIVITY_OPTIONS,
-                                                        onConfirm: (chosenActs) => {
-                                                            selectedActivities = chosenActs;
-                                                            const actNames = chosenActs.map(a => a.shortName).join(' ＋ ');
-                                                            appendUserBubble(`我想去：${actNames} ✨`, true);
-
-                                                            scheduleChatTask(() => {
-                                                                const t4 = appendTypingBubble();
-                                                                scheduleChatTask(() => {
-                                                                    removeElementById(t4);
-                                                                    setAIHamsterMood('happy');
-                                                                    appendPartnerBubble(`超棒的組合！【${actNames}】已全部加入約會清單 🎉💖`);
-
-                                                                    scheduleChatTask(() => {
-                                                                        const t5 = appendTypingBubble();
-                                                                        scheduleChatTask(() => {
-                                                                            removeElementById(t5);
-                                                                            setAIHamsterMood('frown');
-                                                                            appendPartnerBubble('最後一題最重要！為了確保完美約會體驗，約會期間他絕對不能做什麼？🚫');
-
-                                                                            scheduleChatTask(() => {
-                                                                                appendSingleChoiceCard({
-                                                                                    stepBadge: 'Step 3 / 3 · 約會守則',
-                                                                                    title: '約會期間他絕對不能做什麼？🚫',
-                                                                                    options: FORBIDDEN_OPTIONS,
-                                                                                    onSelect: (chosenForbidden) => {
-                                                                                        selectedForbidden = chosenForbidden;
-                                                                                        appendUserBubble(chosenForbidden.replyMsg, true);
-
-                                                                                        scheduleChatTask(() => {
-                                                                                            const t6 = appendTypingBubble();
-                                                                                            scheduleChatTask(() => {
-                                                                                                removeElementById(t6);
-                                                                                                setAIHamsterMood('happy');
-                                                                                                appendPartnerBubble(chosenForbidden.aiReact);
-
-                                                                                                scheduleChatTask(() => {
-                                                                                                    appendPartnerBubble(`另外如果 **${nickname}** 還有任何想補充的小要求，也可以直接打在下方輸入框告訴我喔 📝✨`);
-                                                                                                    appendFinalSummaryCard();
-                                                                                                    launchConfetti();
-                                                                                                }, 420);
-                                                                                            }, 650);
-                                                                                        }, 300);
-                                                                                    }
-                                                                                });
-                                                                            }, 300);
-                                                                        }, 650);
-                                                                    }, 350);
-                                                                }, 650);
-                                                            }, 300);
-                                                        }
-                                                    });
-                                                }, 300);
-                                            }, 650);
-                                        }, 350);
-                                    }, 650);
-                                }, 300);
-                            }
-                        });
-                    }, 350);
-                }, 650);
-            }, 250);
-        }
-
-        // 聊天室底部文字輸入框（優先接收暱稱 -> 之後皆視為備註並重新產生確認單）
-        const chatInputForm = document.getElementById('chat-input-form');
-        const chatTextInput = document.getElementById('chat-text-input');
-        if (chatInputForm && chatTextInput) {
-            chatInputForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const rawVal = chatTextInput.value.trim();
-                if (!rawVal) return;
-
-                chatTextInput.value = '';
-                appendUserBubble(rawVal, true);
-
-                if (awaitingNickname) {
-                    girlNickname = rawVal;
-                    awaitingNickname = false;
-                    chatTextInput.placeholder = '輸入想補充的約會備註（例如：想吃草莓蛋糕）...';
-                    proceedToDateQuestions(girlNickname);
-                    return;
-                }
-
-                // 暱稱已設定後，所有輸入皆作為補充備註，小倉鼠複誦並重新產生確認單
-                userExtraNotes.push(rawVal);
-                scheduleChatTask(() => {
-                    const typingId = appendTypingBubble();
-                    scheduleChatTask(() => {
-                        removeElementById(typingId);
-                        setAIHamsterMood('happy');
-                        const callName = girlNickname || '妳';
-                        appendPartnerBubble(`收到 **${callName}** 的補充備註：「**${rawVal}**」📝✨\n小倉鼠已經幫妳完整記在約會清單下方並重新更新確認單囉！`);
-
-                        if (selectedTime && selectedActivities.length > 0 && selectedForbidden) {
-                            appendFinalSummaryCard();
-                        }
-                    }, 600);
-                }, 250);
-            });
-        }
-
-        // 重置第一頁狀態，使其完全恢復成剛進入畫面（包含「不要 😢」按鈕與倉鼠初始表情）
-        function resetFirstPageState() {
-            dodgeCount = 0;
-            isNoConvertedToYes = false;
-            lastDodgeTimestamp = 0;
-            convertLockUntil = 0;
-
-            if (yesBtn) {
-                yesBtn.style.transform = '';
-            }
-
-            if (teaseHint) {
-                teaseHint.textContent = '咦？怎麼按不到呢 😜';
-                teaseHint.classList.remove('opacity-100');
-                teaseHint.classList.add('opacity-0');
-            }
-
-            const wrapper = document.getElementById('buttons-wrapper');
-            if (noBtn) {
-                if (wrapper && noBtn.parentElement !== wrapper) {
-                    wrapper.appendChild(noBtn);
-                }
-                noBtn.classList.remove('hidden');
-                noBtn.style.position = '';
-                noBtn.style.left = '';
-                noBtn.style.top = '';
-                noBtn.style.margin = '';
-                noBtn.className = 'dodge-transition z-30 px-6 py-3.5 rounded-2xl bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-bold text-base shadow-md active:scale-95 cursor-pointer whitespace-nowrap';
-                noBtn.textContent = '不要 😢';
-            }
-
-            setFirstPageHamsterMood('normal');
-        }
-
-        // 返回按鈕控制（第二頁 -> 第一頁完整重置）
-        const backToQuestionBtn = document.getElementById('back-to-question-btn');
-        if (backToQuestionBtn) {
-            backToQuestionBtn.addEventListener('click', () => {
-                clearAllChatTimers();
-                celebrationView.classList.add('hidden');
-                questionView.classList.remove('hidden');
-                resetFirstPageState();
-            });
-        }
-
-        /**
-         * 4. 第三頁：小倉鼠親手寫專屬約會邀請函（蓋完黃愛心印章後停止寫字並投遞郵筒）
-         */
-        let letterTypingTimer = null;
-
-        function buildInvitationLetterText() {
-            const addressee = girlNickname ? `親愛的 ${girlNickname} ✨：` : `親愛的妳 ✨：`;
-            const timeStr = selectedTime ? selectedTime.label : '這週末的美好時光';
-            const actsStr = selectedActivities.length > 0
-                ? selectedActivities.map(a => a.shortName).join(' ＋ ')
-                : '專屬浪漫行程';
-            const ruleStr = selectedForbidden ? selectedForbidden.label : '全心全意陪伴妳';
-            const noteStr = userExtraNotes.length > 0 ? userExtraNotes.join('；') : '帶著最開心的笑容赴約就好 💖';
-
-            return [
-                addressee,
-                ``,
-                `謝謝妳點下「好啊」，讓這週末瞬間變得閃閃發光！小倉鼠已經戴好眼鏡，替妳把所有約會細節都親手寫下來囉 🐹✍️`,
-                ``,
-                `🗓️ 約會時間：${timeStr}`,
-                `🎡 期待行程：${actsStr}`,
-                `🚫 絕對守則：${ruleStr}`,
-                `📝 貼心備註：${noteStr}`,
-                ``,
-                `我已經迫不及待想見到妳了，這週末我們不見不散喔 💕`
-            ].join('\n');
-        }
-
-        function openThirdPageLetter() {
-            clearInterval(letterTypingTimer);
-            celebrationView.classList.add('hidden');
-            letterView.classList.remove('hidden');
-
-            const letterBody = document.getElementById('handwritten-letter-body');
-            const waxSeal = document.getElementById('letter-wax-seal');
-            const badge = document.getElementById('letter-writing-badge');
-            const actions = document.getElementById('letter-actions');
-            const sceneWriting = document.getElementById('scene-writing-hamster');
-            const sceneDelivering = document.getElementById('scene-delivering-mailbox');
-            const quillGroup = document.getElementById('hamster-quill-group');
-
-            // 重置為「小倉鼠親筆書寫中」狀態
-            letterBody.textContent = '';
-            waxSeal.classList.add('hidden');
-            waxSeal.classList.remove('animate-stamp-slam');
-            sceneWriting.classList.remove('hidden');
-            sceneDelivering.classList.add('hidden');
-            if (quillGroup) quillGroup.classList.add('animate-quill-write');
-
-            badge.innerHTML = `<span class="animate-bounce">✍️</span> 小倉鼠親筆書寫中...`;
-            badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200 shadow-xs';
-
-            actions.classList.add('opacity-0', 'pointer-events-none');
-            actions.classList.remove('opacity-100');
-
-            const fullText = buildInvitationLetterText();
-            const chars = Array.from(fullText);
-            let idx = 0;
-
-            letterTypingTimer = setInterval(() => {
-                if (idx < chars.length) {
-                    letterBody.textContent += chars[idx];
-                    idx++;
-                    letterView.scrollTop = letterView.scrollHeight;
-                } else {
-                    clearInterval(letterTypingTimer);
-                    // 1. 停止羽毛筆揮動，蓋上黃愛心火漆印章
-                    if (quillGroup) quillGroup.classList.remove('animate-quill-write');
-                    waxSeal.classList.remove('hidden');
-                    waxSeal.classList.add('animate-stamp-slam');
-                    badge.innerHTML = `<span>💛</span> 蓋章完成！正在投遞愛心郵筒...`;
-
-                    // 2. 蓋完印章稍作停留後，切換成「小倉鼠抱信投遞進粉紅愛心郵筒」
-                    setTimeout(() => {
-                        sceneWriting.classList.add('hidden');
-                        sceneDelivering.classList.remove('hidden');
-                        badge.innerHTML = `<span>📮</span> 專屬邀請函已成功寄出！`;
-                        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-xs';
-                        actions.classList.remove('opacity-0', 'pointer-events-none');
-                        actions.classList.add('opacity-100');
-                        launchConfetti();
-                    }, 900);
-                }
-            }, 34);
-        }
-
-        // 一鍵複製專屬邀請函（使用相容 iFrame 的 document.execCommand('copy')）
-        const copyLetterBtn = document.getElementById('copy-letter-btn');
-        if (copyLetterBtn) {
-            copyLetterBtn.addEventListener('click', () => {
-                const textToCopy = buildInvitationLetterText();
-                copyTextFallback(textToCopy, '💌 已複製專屬邀請函！快貼給他吧～');
-            });
-        }
-
-        function copyTextFallback(text, successToastMsg) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast(successToastMsg);
-            } catch (err) {
-                showToast('複製失敗，請手動選取文字複製 🥺');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        const backToChatBtn = document.getElementById('back-to-chat-btn');
-        if (backToChatBtn) {
-            backToChatBtn.addEventListener('click', () => {
-                clearInterval(letterTypingTimer);
-                letterView.classList.add('hidden');
-                celebrationView.classList.remove('hidden');
-            });
-        }
-
-        /**
-         * 5. 慶祝彩帶動畫 (Canvas Confetti)
-         */
-        function launchConfetti() {
-            const canvas = document.getElementById('confetti-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-
-            const colors = ['#f43f5e', '#ec4899', '#facc15', '#fb923c', '#a855f7', '#38bdf8'];
-            const pieces = [];
-            for (let i = 0; i < 90; i++) {
-                pieces.push({
-                    x: canvas.width * 0.5 + (Math.random() - 0.5) * 160,
-                    y: canvas.height * 0.45,
-                    vx: (Math.random() - 0.5) * 13,
-                    vy: -6 - Math.random() * 10,
-                    size: 6 + Math.random() * 6,
-                    color: colors[i % colors.length],
-                    rot: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 0.25
-                });
-            }
-
-            let frame = 0;
-            function renderConfetti() {
-                frame++;
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                let alive = false;
-                for (const p of pieces) {
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vy += 0.35;
-                    p.rot += p.vRot;
-                    if (p.y < canvas.height + 30) alive = true;
-
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rot);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
-                    ctx.restore();
-                }
-                if (alive && frame < 140) {
-                    requestAnimationFrame(renderConfetti);
-                } else {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                }
-            }
-            requestAnimationFrame(renderConfetti);
-        }
-
-        /**
-         * 6. 自訂設定與分享連結彈窗控制
-         */
-        const settingsModal = document.getElementById('settings-modal');
-        const openSettingsBtn = document.getElementById('open-settings-btn');
-        const closeSettingsBtn = document.getElementById('close-settings-btn');
-        const applySettingsBtn = document.getElementById('apply-settings-btn');
-        const shareLinkBtn = document.getElementById('share-link-btn');
-
-        const inputTitle = document.getElementById('input-title');
-        const inputSubtitle = document.getElementById('input-subtitle');
-        const inputPartner = document.getElementById('input-partner');
-        const inputSuccess = document.getElementById('input-success');
-
-        if (openSettingsBtn) {
-            openSettingsBtn.addEventListener('click', () => {
-                inputTitle.value = currentConfig.title;
-                inputSubtitle.value = currentConfig.subtitle;
-                inputPartner.value = currentConfig.partner;
-                inputSuccess.value = currentConfig.successMsg;
-                settingsModal.classList.remove('hidden');
-                settingsModal.classList.add('flex');
-            });
-        }
-
-        if (closeSettingsBtn) {
-            closeSettingsBtn.addEventListener('click', () => {
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
                 settingsModal.classList.add('hidden');
                 settingsModal.classList.remove('flex');
-            });
-        }
-
-        if (applySettingsBtn) {
-            applySettingsBtn.addEventListener('click', () => {
-                if (inputTitle.value.trim()) currentConfig.title = inputTitle.value.trim();
-                if (inputSubtitle.value.trim()) currentConfig.subtitle = inputSubtitle.value.trim();
-                if (inputPartner.value.trim()) currentConfig.partner = inputPartner.value.trim();
-                if (inputSuccess.value.trim()) currentConfig.successMsg = inputSuccess.value.trim();
-                applyConfigToDOM();
-                settingsModal.classList.add('hidden');
-                settingsModal.classList.remove('flex');
-                showToast('✨ 已更新專屬邀請函內容！');
-            });
-        }
-
-        if (shareLinkBtn) {
-            shareLinkBtn.addEventListener('click', () => {
-                const url = new URL(window.location.href.split('?')[0]);
-                if (inputTitle.value.trim()) url.searchParams.set('title', inputTitle.value.trim());
-                if (inputSubtitle.value.trim()) url.searchParams.set('sub', inputSubtitle.value.trim());
-                if (inputPartner.value.trim()) url.searchParams.set('partner', inputPartner.value.trim());
-                if (inputSuccess.value.trim()) url.searchParams.set('msg', inputSuccess.value.trim());
-                copyTextFallback(url.toString(), '🔗 已複製專屬分享連結！快傳給她吧～');
-            });
-        }
-
-        window.addEventListener('resize', () => {
-            const canvas = document.getElementById('confetti-canvas');
-            if (canvas) {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
             }
         });
 
-        window.addEventListener('DOMContentLoaded', () => {
-            initFloatingHearts();
+        applySettingsBtn.addEventListener('click', () => {
+            currentConfig.title = inputTitle.value.trim() || DEFAULT_CONFIG.title;
+            currentConfig.subtitle = inputSubtitle.value.trim() || DEFAULT_CONFIG.subtitle;
+            currentConfig.partner = inputPartner.value.trim() || DEFAULT_CONFIG.partner;
+            currentConfig.successMsg = inputSuccess.value.trim() || DEFAULT_CONFIG.successMsg;
+            applyConfigToUI();
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+            showToast('已套用最新設定 ✨');
+        });
+
+        shareLinkBtn.addEventListener('click', () => {
+            currentConfig.title = inputTitle.value.trim() || DEFAULT_CONFIG.title;
+            currentConfig.subtitle = inputSubtitle.value.trim() || DEFAULT_CONFIG.subtitle;
+            currentConfig.partner = inputPartner.value.trim() || DEFAULT_CONFIG.partner;
+            currentConfig.successMsg = inputSuccess.value.trim() || DEFAULT_CONFIG.successMsg;
+            applyConfigToUI();
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('t', currentConfig.title);
+            url.searchParams.set('s', currentConfig.subtitle);
+            url.searchParams.set('p', currentConfig.partner);
+            url.searchParams.set('m', currentConfig.successMsg);
+            copyTextToClipboard(url.toString(), '專屬分享連結已複製！快傳給她吧 🔗💖');
+        });
+
+        window.addEventListener('load', () => {
             loadConfigFromURL();
+            initFloatingHearts();
         });
     </script>
 </body>

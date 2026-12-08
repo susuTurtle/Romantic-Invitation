@@ -999,11 +999,20 @@
 
     </main>
 
-    <!-- 左下角極低調半透明齒輪設定按鈕 -->
-    <button id="open-settings-btn" type="button" title="自訂標題與專屬連結" aria-label="自訂設定"
-        class="fixed bottom-4 left-4 z-30 w-8 h-8 rounded-full bg-white/15 hover:bg-white/60 text-rose-400/35 hover:text-rose-500 text-sm shadow-2xs border border-rose-200/20 backdrop-blur-2xs transition-all flex items-center justify-center cursor-pointer">
+    <!-- 左下角隱藏彩蛋齒輪設定按鈕（預設完全透明隱藏，連續點擊兩下後浮現並開啟設定） -->
+    <button id="open-settings-btn" type="button" title="連點兩下開啟設定" aria-label="自訂設定"
+        class="fixed bottom-4 left-4 z-30 w-9 h-9 rounded-full opacity-0 bg-white/75 hover:bg-white/95 text-rose-500 text-sm shadow-sm border border-rose-200/60 backdrop-blur-xs transition-all duration-300 flex items-center justify-center cursor-default">
         <span>⚙️</span>
     </button>
+
+    <!-- 畫面正下方底部置中科技感署名 -->
+    <!-- 畫面正下方底部置中科技感署名（純留字、無底框底色、斜體、100%不透明上亮下暗鐵灰漸層） -->
+    <footer aria-label="Designer signature"
+        class="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none select-none">
+        <span class="font-mono italic text-[11px] font-bold tracking-[0.18em] bg-gradient-to-b from-slate-400 via-slate-600 to-slate-800 bg-clip-text text-transparent drop-shadow-[0_1px_0_rgba(255,255,255,0.65)]">
+            Designed by susuTurtle
+        </span>
+    </footer>
 
     <!-- Toast 輕提示框 (取代 alert) -->
     <div id="toast-box"
@@ -1151,10 +1160,10 @@
             {
                 id: 'all-weekend',
                 icon: '💖',
-                label: '這週末兩天都可以！',
+                label: '這週末兩天都要！',
                 sub: '只要跟你一起，什麼時候都超棒',
                 badge: '小朋友才選擇',
-                replyMsg: '「這週末兩天都可以！」💖',
+                replyMsg: '「這週末兩天都要！」💖',
                 aiReact: '哇嗚！！小朋友才做選擇，大人當然全都要！小倉鼠開心到轉圈圈啦 🎉🐹💕'
             }
         ];
@@ -1800,19 +1809,19 @@
                         appendUserMessage(`叫我「${userNickname}」就好囉 ${chosen.icon}`);
                         showTypingIndicator();
                         setTimeout(() => {
-                            appendAiMessage(`收到！<strong>${userNickname}</strong> 這個稱呼太好聽啦 💕 接下來幫我選 3 個小問題，我就立刻為妳手寫專屬邀請函！`);
+                            appendAiMessage(`收到！<strong>${userNickname}</strong> 這個稱呼太適合妳啦 💕 接下來幫我選 3 個小問題吧！`);
                             setTimeout(() => askQuestionStep1(), 550);
-                        }, 500);
+                        }, 480);
                     }
                 });
             });
         }
 
-        // 第一題：約會時段（單選 + 回到上一題）
+        // 第一題：約會時段（單選 + 回到上一題重選稱呼）
         function askQuestionStep1() {
             currentChatStep = 'step1';
             setHeaderHamsterMood('question');
-            chatTextInput.placeholder = '也可以在這裡補充想說的話 ✨';
+            chatTextInput.placeholder = '也可以在這裡補充想對他說的話喔 💬';
 
             const card = document.createElement('div');
             card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
@@ -1823,11 +1832,13 @@
                         ← 回到上一題
                     </button>
                 </div>
-                <p class="text-xs sm:text-sm font-extrabold text-stone-800">${userNickname}，這週末哪個時段最方便呢？</p>
+                <p class="text-xs sm:text-sm font-extrabold text-stone-800">${userNickname}，這週末哪個時段最方便約會呢？</p>
                 <div class="space-y-2">
-                    ${TIME_OPTIONS.map(opt => `
+                    ${TIME_OPTIONS.map(opt => {
+                        const isSelected = selectedTimeOption && selectedTimeOption.id === opt.id;
+                        return `
                         <button type="button" data-time-id="${opt.id}"
-                            class="time-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${selectedTimeOption?.id === opt.id ? 'border-rose-400 bg-rose-50' : 'border-pink-100 hover:border-rose-300 hover:bg-rose-50/70'} transition-all text-left cursor-pointer active:scale-[0.98]">
+                            class="time-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isSelected ? 'border-rose-400 bg-rose-50/80' : 'border-pink-100 hover:border-rose-300 hover:bg-rose-50/60'} transition-all text-left cursor-pointer active:scale-[0.98]">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="text-lg shrink-0">${opt.icon}</span>
                                 <div class="min-w-0">
@@ -1835,9 +1846,9 @@
                                     <div class="text-[11px] text-stone-500 truncate">${opt.sub}</div>
                                 </div>
                             </div>
-                            ${opt.badge ? `<span class="shrink-0 px-2 py-0.5 text-[10px] font-black rounded-full bg-amber-100 text-amber-700">${opt.badge}</span>` : ''}
+                            ${opt.badge ? `<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-2xs">${opt.badge}</span>` : ''}
                         </button>
-                    `).join('')}
+                    `;}).join('')}
                 </div>
             `;
             chatMessages.appendChild(card);
@@ -1845,7 +1856,7 @@
 
             card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
                 card.querySelectorAll('button').forEach(b => b.disabled = true);
-                appendUserMessage('← 想重新修改稱呼');
+                appendUserMessage('← 回到上一題重選暱稱');
                 showTypingIndicator();
                 setTimeout(() => askNicknameQuestion(), 420);
             });
@@ -1854,8 +1865,8 @@
                 btn.addEventListener('click', () => {
                     const chosen = TIME_OPTIONS.find(o => o.id === btn.dataset.timeId);
                     if (!chosen) return;
-                    selectedTimeOption = chosen;
                     card.querySelectorAll('button').forEach(b => b.disabled = true);
+                    selectedTimeOption = chosen;
                     setHeaderHamsterMood('happy');
                     appendUserMessage(chosen.replyMsg);
                     showTypingIndicator();
@@ -1867,10 +1878,13 @@
             });
         }
 
-        // 第二題：約會行程（複選 + 回到上一題）
+        // 第二題：約會行程（複選 + 回到上一題 + 最下面那項反灰其餘選項）
         function askQuestionStep2() {
             currentChatStep = 'step2';
             setHeaderHamsterMood('question');
+
+            const lastActId = ACTIVITY_OPTIONS[ACTIVITY_OPTIONS.length - 1].id;
+            const isLastActSelected = selectedActivities.some(a => a.id === lastActId);
 
             const card = document.createElement('div');
             card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
@@ -1885,9 +1899,10 @@
                 <div class="space-y-2">
                     ${ACTIVITY_OPTIONS.map(opt => {
                         const isChecked = selectedActivities.some(a => a.id === opt.id);
+                        const isDimmed = isLastActSelected && opt.id !== lastActId;
                         return `
-                        <button type="button" data-act-id="${opt.id}"
-                            class="act-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isChecked ? 'border-fuchsia-400 bg-fuchsia-50/80' : 'border-pink-100 hover:border-fuchsia-300'} transition-all text-left cursor-pointer">
+                        <button type="button" data-act-id="${opt.id}" ${isDimmed ? 'disabled' : ''}
+                            class="act-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isChecked ? 'border-fuchsia-400 bg-fuchsia-50/80' : 'border-pink-100 hover:border-fuchsia-300'} ${isDimmed ? 'opacity-40 grayscale bg-stone-100/80 pointer-events-none cursor-not-allowed' : 'cursor-pointer'} transition-all text-left">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="text-lg shrink-0">${opt.icon}</span>
                                 <div class="min-w-0">
@@ -1906,6 +1921,41 @@
             chatMessages.appendChild(card);
             scrollToChatBottom();
 
+            const syncActButtonsUI = () => {
+                const hasLast = selectedActivities.some(a => a.id === lastActId);
+                card.querySelectorAll('.act-opt-btn').forEach(b => {
+                    const id = b.dataset.actId;
+                    const checked = selectedActivities.some(a => a.id === id);
+                    const dimmed = hasLast && id !== lastActId;
+                    const dot = b.querySelector('.check-dot');
+
+                    b.disabled = dimmed;
+                    if (dimmed) {
+                        b.classList.add('opacity-40', 'grayscale', 'bg-stone-100/80', 'pointer-events-none', 'cursor-not-allowed');
+                        b.classList.remove('cursor-pointer', 'border-fuchsia-400', 'bg-fuchsia-50/80');
+                        b.classList.add('border-pink-100');
+                    } else {
+                        b.classList.remove('opacity-40', 'grayscale', 'bg-stone-100/80', 'pointer-events-none', 'cursor-not-allowed');
+                        b.classList.add('cursor-pointer');
+                        if (checked) {
+                            b.classList.add('border-fuchsia-400', 'bg-fuchsia-50/80');
+                            b.classList.remove('border-pink-100');
+                        } else {
+                            b.classList.remove('border-fuchsia-400', 'bg-fuchsia-50/80');
+                            b.classList.add('border-pink-100');
+                        }
+                    }
+
+                    if (checked) {
+                        dot.classList.add('bg-fuchsia-500', 'border-fuchsia-500', 'text-white');
+                        dot.classList.remove('border-stone-300', 'text-transparent');
+                    } else {
+                        dot.classList.remove('bg-fuchsia-500', 'border-fuchsia-500', 'text-white');
+                        dot.classList.add('border-stone-300', 'text-transparent');
+                    }
+                });
+            };
+
             card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
                 card.querySelectorAll('button').forEach(b => b.disabled = true);
                 appendUserMessage('← 回到上一題重選時間');
@@ -1918,20 +1968,19 @@
                     const opt = ACTIVITY_OPTIONS.find(o => o.id === btn.dataset.actId);
                     if (!opt) return;
                     const idx = selectedActivities.findIndex(a => a.id === opt.id);
-                    const dot = btn.querySelector('.check-dot');
-                    if (idx >= 0) {
-                        selectedActivities.splice(idx, 1);
-                        btn.classList.remove('border-fuchsia-400', 'bg-fuchsia-50/80');
-                        btn.classList.add('border-pink-100');
-                        dot.classList.remove('bg-fuchsia-500', 'border-fuchsia-500', 'text-white');
-                        dot.classList.add('border-stone-300', 'text-transparent');
+
+                    if (opt.id === lastActId) {
+                        // 點選最下面一項：若原本已選則取消，否則僅保留最下面這項並將其他反灰
+                        selectedActivities = idx >= 0 ? [] : [opt];
                     } else {
-                        selectedActivities.push(opt);
-                        btn.classList.add('border-fuchsia-400', 'bg-fuchsia-50/80');
-                        btn.classList.remove('border-pink-100');
-                        dot.classList.add('bg-fuchsia-500', 'border-fuchsia-500', 'text-white');
-                        dot.classList.remove('border-stone-300', 'text-transparent');
+                        if (selectedActivities.some(a => a.id === lastActId)) return;
+                        if (idx >= 0) {
+                            selectedActivities.splice(idx, 1);
+                        } else {
+                            selectedActivities.push(opt);
+                        }
                     }
+                    syncActButtonsUI();
                 });
             });
 
@@ -1952,10 +2001,13 @@
             });
         }
 
-        // 第三題：絕對不會做的事（複選 + 回到上一題）
+        // 第三題：絕對不會做的事（複選 + 回到上一題 + 最下面那項反灰其餘選項）
         function askQuestionStep3() {
             currentChatStep = 'step3';
             setHeaderHamsterMood('question');
+
+            const lastForbId = FORBIDDEN_OPTIONS[FORBIDDEN_OPTIONS.length - 1].id;
+            const isLastForbSelected = selectedForbiddens.some(f => f.id === lastForbId);
 
             const card = document.createElement('div');
             card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
@@ -1970,9 +2022,10 @@
                 <div class="space-y-2">
                     ${FORBIDDEN_OPTIONS.map(opt => {
                         const isChecked = selectedForbiddens.some(f => f.id === opt.id);
+                        const isDimmed = isLastForbSelected && opt.id !== lastForbId;
                         return `
-                        <button type="button" data-forb-id="${opt.id}"
-                            class="forb-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isChecked ? 'border-amber-400 bg-amber-50/80' : 'border-pink-100 hover:border-amber-300'} transition-all text-left cursor-pointer">
+                        <button type="button" data-forb-id="${opt.id}" ${isDimmed ? 'disabled' : ''}
+                            class="forb-opt-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isChecked ? 'border-amber-400 bg-amber-50/80' : 'border-pink-100 hover:border-amber-300'} ${isDimmed ? 'opacity-40 grayscale bg-stone-100/80 pointer-events-none cursor-not-allowed' : 'cursor-pointer'} transition-all text-left">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="text-lg shrink-0">${opt.icon}</span>
                                 <div class="min-w-0">
@@ -1985,11 +2038,46 @@
                     `;}).join('')}
                 </div>
                 <button type="button" class="confirm-forb-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-extrabold text-xs sm:text-sm shadow-sm active:scale-95 transition-all cursor-pointer">
-                    完成約定，生成專屬邀請函 💌
+                    作答完成 💌
                 </button>
             `;
             chatMessages.appendChild(card);
             scrollToChatBottom();
+
+            const syncForbButtonsUI = () => {
+                const hasLast = selectedForbiddens.some(f => f.id === lastForbId);
+                card.querySelectorAll('.forb-opt-btn').forEach(b => {
+                    const id = b.dataset.forbId;
+                    const checked = selectedForbiddens.some(f => f.id === id);
+                    const dimmed = hasLast && id !== lastForbId;
+                    const dot = b.querySelector('.check-dot');
+
+                    b.disabled = dimmed;
+                    if (dimmed) {
+                        b.classList.add('opacity-40', 'grayscale', 'bg-stone-100/80', 'pointer-events-none', 'cursor-not-allowed');
+                        b.classList.remove('cursor-pointer', 'border-amber-400', 'bg-amber-50/80');
+                        b.classList.add('border-pink-100');
+                    } else {
+                        b.classList.remove('opacity-40', 'grayscale', 'bg-stone-100/80', 'pointer-events-none', 'cursor-not-allowed');
+                        b.classList.add('cursor-pointer');
+                        if (checked) {
+                            b.classList.add('border-amber-400', 'bg-amber-50/80');
+                            b.classList.remove('border-pink-100');
+                        } else {
+                            b.classList.remove('border-amber-400', 'bg-amber-50/80');
+                            b.classList.add('border-pink-100');
+                        }
+                    }
+
+                    if (checked) {
+                        dot.classList.add('bg-amber-500', 'border-amber-500', 'text-white');
+                        dot.classList.remove('border-stone-300', 'text-transparent');
+                    } else {
+                        dot.classList.remove('bg-amber-500', 'border-amber-500', 'text-white');
+                        dot.classList.add('border-stone-300', 'text-transparent');
+                    }
+                });
+            };
 
             card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
                 card.querySelectorAll('button').forEach(b => b.disabled = true);
@@ -2003,20 +2091,19 @@
                     const opt = FORBIDDEN_OPTIONS.find(o => o.id === btn.dataset.forbId);
                     if (!opt) return;
                     const idx = selectedForbiddens.findIndex(f => f.id === opt.id);
-                    const dot = btn.querySelector('.check-dot');
-                    if (idx >= 0) {
-                        selectedForbiddens.splice(idx, 1);
-                        btn.classList.remove('border-amber-400', 'bg-amber-50/80');
-                        btn.classList.add('border-pink-100');
-                        dot.classList.remove('bg-amber-500', 'border-amber-500', 'text-white');
-                        dot.classList.add('border-stone-300', 'text-transparent');
+
+                    if (opt.id === lastForbId) {
+                        // 點選最下面一項：若原本已選則取消，否則僅保留最下面這項並將其他反灰
+                        selectedForbiddens = idx >= 0 ? [] : [opt];
                     } else {
-                        selectedForbiddens.push(opt);
-                        btn.classList.add('border-amber-400', 'bg-amber-50/80');
-                        btn.classList.remove('border-pink-100');
-                        dot.classList.add('bg-amber-500', 'border-amber-500', 'text-white');
-                        dot.classList.remove('border-stone-300', 'text-transparent');
+                        if (selectedForbiddens.some(f => f.id === lastForbId)) return;
+                        if (idx >= 0) {
+                            selectedForbiddens.splice(idx, 1);
+                        } else {
+                            selectedForbiddens.push(opt);
+                        }
                     }
+                    syncForbButtonsUI();
                 });
             });
 
@@ -2040,7 +2127,7 @@
         // 完成三題後的總結確認卡，點擊後進入第三頁小倉鼠親筆寫信
         function appendFinalSummaryCard() {
             currentChatStep = 'summary';
-            const timeText = selectedTimeOption ? selectedTimeOption.label : '這週末兩天都可以';
+            const timeText = selectedTimeOption ? selectedTimeOption.label : '這週末兩天都要！';
             const actText = selectedActivities.map(a => a.label).join('、');
             const forbText = selectedForbiddens.map(f => f.label).join('、');
 
@@ -2048,8 +2135,8 @@
             card.className = 'bg-gradient-to-br from-rose-50 via-white to-amber-50 border-2 border-rose-200 rounded-2xl p-4 shadow-md space-y-3 msg-bubble-anim text-left';
             card.innerHTML = `
                 <div class="flex items-center justify-between border-b border-rose-100 pb-2">
-                    <span class="text-xs font-black text-rose-600">📋 ${userNickname} 的專屬約會排程單</span>
-                    <button type="button" id="reselect-options-btn" class="text-[11px] font-bold text-stone-500 hover:text-rose-600 underline cursor-pointer">
+                    <span class="text-xs font-black text-rose-600">📋 ${userNickname} 的專屬約會確認單</span>
+                    <button type="button" class="reselect-options-btn text-[11px] font-bold text-stone-500 hover:text-rose-600 underline cursor-pointer">
                         重新調整
                     </button>
                 </div>
@@ -2057,10 +2144,10 @@
                     <div><span class="font-bold text-rose-500">🕒 約會時間：</span>${timeText}</div>
                     <div><span class="font-bold text-fuchsia-600">🎡 想做的事：</span>${actText}</div>
                     <div><span class="font-bold text-amber-600">🛡️ 絕對不做：</span>${forbText}</div>
-                    ${extraNoteText ? `<div><span class="font-bold text-pink-600">💬 額外備註：</span>${extraNoteText}</div>` : ''}
+                    ${extraNoteText ? `<div class="pt-1 border-t border-rose-100/80"><span class="font-bold text-pink-600">💬 專屬備註：</span>${extraNoteText}</div>` : ''}
                 </div>
-                <button type="button" id="open-letter-page-btn"
-                    class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                <button type="button"
+                    class="open-letter-page-btn w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                     <span>✍️</span>
                     <span>查看小倉鼠親手寫的專屬邀請函</span>
                 </button>
@@ -2068,13 +2155,13 @@
             chatMessages.appendChild(card);
             scrollToChatBottom();
 
-            card.querySelector('#reselect-options-btn')?.addEventListener('click', () => {
+            card.querySelector('.reselect-options-btn')?.addEventListener('click', () => {
                 appendUserMessage('我想重新調整剛剛的選項 🔄');
                 showTypingIndicator();
                 setTimeout(() => askQuestionStep1(), 420);
             });
 
-            card.querySelector('#open-letter-page-btn')?.addEventListener('click', () => {
+            card.querySelector('.open-letter-page-btn')?.addEventListener('click', () => {
                 openThirdPageLetter();
             });
         }
@@ -2101,7 +2188,12 @@
                 appendUserMessage(val);
                 showTypingIndicator();
                 setTimeout(() => {
-                    appendAiMessage(`小倉鼠已經把「${val}」貼心備註進約會邀請函裡囉 📝💛`);
+                    if (currentChatStep === 'summary') {
+                        appendAiMessage(`小倉鼠已經把「${val}」加進專屬備註並重新更新確認單囉 📝💛`);
+                        setTimeout(() => appendFinalSummaryCard(), 450);
+                    } else {
+                        appendAiMessage(`小倉鼠已經把「${val}」貼心備註進約會邀請函裡囉 📝💛`);
+                    }
                 }, 450);
             }
         });
@@ -2134,7 +2226,7 @@
          */
         function buildInvitationLetterText() {
             const name = userNickname || '最可愛的妳';
-            const timeStr = selectedTimeOption ? selectedTimeOption.label : '這週末兩天都可以！';
+            const timeStr = selectedTimeOption ? selectedTimeOption.label : '這週末兩天都要！';
             const actStr = selectedActivities.length > 0
                 ? selectedActivities.map(a => a.label).join('、')
                 : '質感美食 & 甜點咖啡廳';
@@ -2440,8 +2532,30 @@
             copyTextToClipboard(letterText, '已複製專屬邀請函！快去 Line 貼傳給他吧 💌✨');
         });
 
-        // 設定彈窗控制
+        // 設定彈窗控制：左下角齒輪預設隱藏，連續點擊兩下後浮現並開啟設定
+        let gearTapCount = 0;
+        let gearTapResetTimer = null;
+        let isGearRevealed = false;
+
         openSettingsBtn.addEventListener('click', () => {
+            if (!isGearRevealed) {
+                gearTapCount++;
+                clearTimeout(gearTapResetTimer);
+                gearTapResetTimer = setTimeout(() => {
+                    gearTapCount = 0;
+                }, 650);
+
+                if (gearTapCount >= 2) {
+                    isGearRevealed = true;
+                    gearTapCount = 0;
+                    openSettingsBtn.classList.remove('opacity-0', 'cursor-default');
+                    openSettingsBtn.classList.add('opacity-100', 'cursor-pointer');
+                    settingsModal.classList.remove('hidden');
+                    settingsModal.classList.add('flex');
+                }
+                return;
+            }
+
             settingsModal.classList.remove('hidden');
             settingsModal.classList.add('flex');
         });

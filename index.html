@@ -595,7 +595,7 @@
             <!-- 主標題與副標題 -->
             <div class="space-y-2">
                 <h1 id="display-title" class="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight leading-snug">
-                    這週末有空一起約會嗎？😊
+                    週末有空一起約會嗎？😊
                 </h1>
                 <p id="display-subtitle" class="text-sm sm:text-base text-rose-900/75 font-medium leading-relaxed px-2">
                     我想帶妳去吃好吃的、逛逛街，只要有妳在的地方都超棒 ✨
@@ -1058,7 +1058,7 @@
                     <label for="input-success" class="block text-xs font-bold text-stone-600 mb-1">答應後對話框的開場訊息</label>
                     <textarea id="input-success" rows="2" maxlength="100"
                         class="w-full px-3.5 py-2 rounded-xl border border-rose-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700 resize-none"
-                        placeholder="例如：我就知道妳一定會答應！這週末我們一起去約會吧 ❤️"></textarea>
+                        placeholder="例如：我就知道妳一定會答應！週末我們一起去約會吧 ❤️"></textarea>
                 </div>
             </div>
 
@@ -1080,10 +1080,10 @@
          * 1. 預設文字與選項設定（支援 URL 參數自訂）
          */
         const DEFAULT_CONFIG = {
-            title: '這週末有空一起約會嗎？😊',
+            title: '週末有空一起約會嗎？😊',
             subtitle: '我想帶妳去吃好吃的、逛逛街，只要有妳在的地方都超棒 ✨',
             partner: '鼠鼠特派員',
-            successMsg: '我就知道妳一定會答應！這週末我們一起去約會吧 ❤️'
+            successMsg: '我就知道妳一定會答應！週末我們一起去約會吧 ❤️'
         };
 
         const NO_BTN_PHRASES = [
@@ -1165,10 +1165,10 @@
             {
                 id: 'all-weekend',
                 icon: '💖',
-                label: '這週末兩天都要！',
+                label: '週末兩天都要！',
                 sub: '只要跟你一起，什麼時候都超棒',
                 badge: '小朋友才選擇',
-                replyMsg: '「這週末兩天都要！」💖',
+                replyMsg: '「週末兩天都要！」💖',
                 aiReact: '哇嗚！！小朋友才做選擇，大人當然全都要！鼠鼠開心到轉圈圈啦 🎉🐹💕'
             }
         ];
@@ -1277,6 +1277,7 @@
         let awaitingNicknameInput = false;
         let currentChatStep = 'nickname';
         let selectedTimeOption = null;
+        let selectedDateValue = '';
         let selectedActivities = [];
         let selectedForbiddens = [];
         let extraNoteText = '';
@@ -1749,9 +1750,9 @@
 
         function appendUserMessage(text) {
             const row = document.createElement('div');
-            row.className = 'flex justify-end msg-bubble-anim';
+            row.className = 'flex items-end justify-end gap-2 msg-bubble-anim';
             row.innerHTML = `
-                <div class="max-w-[80%] bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-sm leading-relaxed text-left">
+                <div class="max-w-[82%] bg-gradient-to-r from-rose-500 via-pink-500 to-fuchsia-500 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-2xl rounded-br-sm shadow-xs leading-relaxed text-left">
                     ${text}
                 </div>
             `;
@@ -1759,30 +1760,29 @@
             scrollToChatBottom();
         }
 
-        // 步驟 0：詢問暱稱（提供姐姐、小美、大漂亮、都不是，我來告訴你）
+        // 開場詢問暱稱（提供快捷選項 + 自訂輸入）
         function askNicknameQuestion() {
             currentChatStep = 'nickname';
             awaitingNicknameInput = false;
             setHeaderHamsterMood('question');
-            chatTextInput.placeholder = '也可以直接選上方卡片，或在此輸入暱稱 ✨';
+            chatTextInput.placeholder = '也可以直接在這裡輸入妳的專屬暱稱喔 ✨';
 
-            appendAiMessage(`${currentConfig.successMsg}<br>在開始安排完美約會之前，先告訴鼠鼠該怎麼稱呼妳好呢？🥰`);
+            appendAiMessage(`${currentConfig.successMsg}<br><span class="text-rose-500 font-bold">先告訴鼠鼠，該怎麼稱呼最可愛的妳呢？</span>`);
 
             const card = document.createElement('div');
             card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
             card.innerHTML = `
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-black text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">STEP 0 · 專屬稱呼</span>
-                    <span class="text-[11px] text-stone-400 font-medium">點擊選擇</span>
+                    <span class="text-[11px] font-black text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">暖身小問題 · 專屬稱呼</span>
                 </div>
                 <p class="text-xs sm:text-sm font-extrabold text-stone-800">希望怎麼稱呼妳呢？</p>
-                <div class="grid grid-cols-1 gap-2" id="nickname-options-list">
+                <div class="space-y-2">
                     ${NICKNAME_OPTIONS.map(opt => `
                         <button type="button" data-nick-id="${opt.id}"
-                            class="nick-opt-btn w-full flex items-center gap-2.5 p-2.5 rounded-xl border border-pink-100 hover:border-rose-300 hover:bg-rose-50/70 transition-all text-left cursor-pointer active:scale-[0.98]">
+                            class="nick-opt-btn w-full flex items-center gap-2.5 p-2.5 rounded-xl border border-pink-100 hover:border-rose-300 hover:bg-rose-50/60 transition-all text-left cursor-pointer active:scale-[0.98]">
                             <span class="text-lg shrink-0">${opt.icon}</span>
-                            <div class="min-w-0 flex-1">
-                                <div class="text-xs sm:text-sm font-extrabold text-stone-800">${opt.label}</div>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-extrabold text-stone-800 truncate">${opt.label}</div>
                                 <div class="text-[11px] text-stone-500 truncate">${opt.sub}</div>
                             </div>
                         </button>
@@ -1796,25 +1796,24 @@
                 btn.addEventListener('click', () => {
                     const chosen = NICKNAME_OPTIONS.find(o => o.id === btn.dataset.nickId);
                     if (!chosen) return;
-                    card.querySelectorAll('.nick-opt-btn').forEach(b => b.disabled = true);
+                    card.querySelectorAll('button').forEach(b => b.disabled = true);
 
                     if (chosen.isCustom) {
                         awaitingNicknameInput = true;
                         appendUserMessage('都不是，我來告訴你 ✍️');
                         showTypingIndicator();
                         setTimeout(() => {
-                            appendAiMessage('好呀！請直接在<strong>下方對話窗</strong>輸入妳的專屬暱稱並傳送給我喔 👇💬');
-                            chatTextInput.placeholder = '請在這裡輸入妳的暱稱... ✍️';
+                            appendAiMessage('好呀好呀！請直接在下方對話框輸入妳喜歡的稱呼傳送給我吧 💬💛');
+                            chatTextInput.placeholder = '請在這裡輸入妳的專屬暱稱...';
                             chatTextInput.focus();
-                        }, 450);
+                        }, 420);
                     } else {
                         userNickname = chosen.value;
-                        awaitingNicknameInput = false;
                         setHeaderHamsterMood('happy');
                         appendUserMessage(`叫我「${userNickname}」就好囉 ${chosen.icon}`);
                         showTypingIndicator();
                         setTimeout(() => {
-                            appendAiMessage(`收到！<strong>${userNickname}</strong> 這個稱呼太適合妳啦 💕 接下來幫我選 3 個小問題吧！`);
+                            appendAiMessage(`收到！<strong>${userNickname}</strong> 這個稱呼太可愛啦 💕 接下來幫我選 4 個小問題吧！`);
                             setTimeout(() => askQuestionStep1(), 550);
                         }, 480);
                     }
@@ -1822,24 +1821,168 @@
             });
         }
 
-        // 第一題：約會時段（單選 + 回到上一題重選稱呼）
+        // 格式化日期為「M月D日（週六/週日）」
+        function formatWeekendDate(rawStr) {
+            if (!rawStr) return '';
+            const [y, m, d] = rawStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            const weekDays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+            return `${m}月${d}日（${weekDays[dt.getDay()]}）`;
+        }
+
+        // 第一題（獨立日期題）：有指定要哪週嗎？（僅能選擇星期六或星期日）
         function askQuestionStep1() {
             currentChatStep = 'step1';
             setHeaderHamsterMood('question');
             chatTextInput.placeholder = '也可以在這裡補充想對他說的話喔 💬';
 
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`;
+
+            // 計算最近一個週六作為預設提示參考
+            const daysUntilSat = (6 - now.getDay() + 7) % 7;
+            const nextSat = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSat);
+            const defaultSatStr = `${nextSat.getFullYear()}-${String(nextSat.getMonth() + 1).padStart(2, '0')}-${String(nextSat.getDate()).padStart(2, '0')}`;
+
             const card = document.createElement('div');
             card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
             card.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-black text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">問題 1 / 3 · 約會時間</span>
+                    <span class="text-[11px] font-black text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">問題 1 / 4 · 指定週次日期</span>
                     <button type="button" class="prev-step-btn text-[11px] font-bold text-stone-500 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 px-2.5 py-1 rounded-full transition-colors cursor-pointer">
                         ← 回到上一題
                     </button>
                 </div>
-                <p class="text-xs sm:text-sm font-extrabold text-stone-800">${userNickname}，這週末哪個時段最方便約會呢？</p>
+                <p class="text-xs sm:text-sm font-extrabold text-stone-800">${userNickname}，有指定要哪週嗎？</p>
+                <div class="rounded-xl bg-gradient-to-r from-rose-50/90 via-pink-50/80 to-amber-50/80 border border-rose-200/80 p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-rose-600 flex items-center gap-1">
+                            <span>🗓️</span> <span>請選擇週末日期（僅限週六、週日）</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="date" min="${todayStr}" value="${selectedDateValue || defaultSatStr}"
+                            class="date-picker-input flex-1 min-w-0 bg-white text-stone-700 text-xs sm:text-sm font-bold px-3 py-2 rounded-lg border border-rose-200 focus:outline-none focus:border-rose-400 cursor-pointer">
+                        <button type="button"
+                            class="confirm-date-btn shrink-0 px-3.5 py-2 rounded-lg bg-gradient-to-r from-rose-500 to-pink-500 hover:opacity-95 text-white text-xs font-extrabold shadow-2xs active:scale-95 transition-all cursor-pointer">
+                            選定日期 ✨
+                        </button>
+                    </div>
+                    <p class="date-day-hint text-[11px] font-bold text-rose-500"></p>
+                </div>
+                <button type="button"
+                    class="any-weekend-btn w-full py-2 rounded-xl border border-pink-200 hover:border-rose-300 bg-white hover:bg-rose-50/60 text-stone-600 font-bold text-xs transition-all cursor-pointer">
+                    不指定特定週次，最近週末都可以 💕
+                </button>
+            `;
+            chatMessages.appendChild(card);
+            scrollToChatBottom();
+
+            const dateInputEl = card.querySelector('.date-picker-input');
+            const dayHintEl = card.querySelector('.date-day-hint');
+
+            const checkWeekendValidity = (rawStr) => {
+                if (!rawStr) {
+                    dayHintEl.textContent = '請點選日期窗格挑選週六或週日喔 📅';
+                    dayHintEl.className = 'date-day-hint text-[11px] font-bold text-rose-500';
+                    return null;
+                }
+                const [y, m, d] = rawStr.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                const day = dt.getDay(); // 0 = 週日, 6 = 週六
+                if (day !== 0 && day !== 6) {
+                    const weekNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+                    dayHintEl.textContent = `⚠️ ${m}月${d}日是「${weekNames[day]}」，請改選星期六或星期日喔！`;
+                    dayHintEl.className = 'date-day-hint text-[11px] font-bold text-amber-600';
+                    return false;
+                }
+                dayHintEl.textContent = `✅ 已選擇週末：${formatWeekendDate(rawStr)}`;
+                dayHintEl.className = 'date-day-hint text-[11px] font-bold text-emerald-600';
+                return true;
+            };
+
+            checkWeekendValidity(dateInputEl?.value);
+
+            dateInputEl?.addEventListener('change', () => {
+                checkWeekendValidity(dateInputEl.value);
+            });
+
+            card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
+                card.querySelectorAll('button, input').forEach(b => b.disabled = true);
+                appendUserMessage('← 回到上一題重選暱稱');
+                showTypingIndicator();
+                setTimeout(() => askNicknameQuestion(), 420);
+            });
+
+            card.querySelector('.confirm-date-btn')?.addEventListener('click', () => {
+                const rawVal = dateInputEl?.value || '';
+                const isValid = checkWeekendValidity(rawVal);
+                if (!isValid) {
+                    showToast('只能選擇星期六或星期日的日期喔 🗓️');
+                    dateInputEl?.focus();
+                    return;
+                }
+                selectedDateValue = rawVal;
+                const niceDate = formatWeekendDate(rawVal);
+                card.querySelectorAll('button, input').forEach(b => b.disabled = true);
+                setHeaderHamsterMood('happy');
+                appendUserMessage(`我指定「${niceDate}」這週約會 🗓️`);
+                showTypingIndicator();
+                setTimeout(() => {
+                    appendAiMessage(`收到！已經幫妳鎖定 <strong>${niceDate}</strong> 囉 🗓️💛 接著來選六日的約會時段吧！`);
+                    setTimeout(() => askQuestionStep2(), 550);
+                }, 480);
+            });
+
+            card.querySelector('.any-weekend-btn')?.addEventListener('click', () => {
+                selectedDateValue = '';
+                card.querySelectorAll('button, input').forEach(b => b.disabled = true);
+                setHeaderHamsterMood('happy');
+                appendUserMessage('不指定特定週次，最近週末都可以 💕');
+                showTypingIndicator();
+                setTimeout(() => {
+                    appendAiMessage('沒問題！隨時都能出發的浪漫週末最棒了 ✨ 接著來選六日的約會時段吧！');
+                    setTimeout(() => askQuestionStep2(), 550);
+                }, 480);
+            });
+        }
+
+        // 第二題：約會時段（僅能選週六／週日時段 + 回到上一題）
+        function askQuestionStep2() {
+            currentChatStep = 'step2';
+            setHeaderHamsterMood('question');
+
+            // 若上一題有選特定週六或週日，過濾對應的六日時段（週六可選週六下午/晚上/週末兩天都要；週日可選週日下午/週末兩天都要）
+            let availableTimeOptions = TIME_OPTIONS;
+            let dateHeaderNote = '';
+            if (selectedDateValue) {
+                const [y, m, d] = selectedDateValue.split('-').map(Number);
+                const dayOfWeek = new Date(y, m - 1, d).getDay();
+                const niceDate = formatWeekendDate(selectedDateValue);
+                dateHeaderNote = `<div class="text-[11px] font-bold text-rose-500 bg-rose-50/80 px-2.5 py-1 rounded-lg">📅 已選日期：${niceDate}</div>`;
+                if (dayOfWeek === 6) {
+                    availableTimeOptions = TIME_OPTIONS.filter(o => o.id === 'sat-afternoon' || o.id === 'sat-evening' || o.id === 'all-weekend');
+                } else if (dayOfWeek === 0) {
+                    availableTimeOptions = TIME_OPTIONS.filter(o => o.id === 'sun-afternoon' || o.id === 'all-weekend');
+                }
+            }
+
+            const card = document.createElement('div');
+            card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-black text-rose-500 bg-rose-50 px-2.5 py-0.5 rounded-full">問題 2 / 4 · 六日時段</span>
+                    <button type="button" class="prev-step-btn text-[11px] font-bold text-stone-500 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 px-2.5 py-1 rounded-full transition-colors cursor-pointer">
+                        ← 回到上一題
+                    </button>
+                </div>
+                <p class="text-xs sm:text-sm font-extrabold text-stone-800">${userNickname}，週末六日哪個時段最方便約會呢？</p>
+                ${dateHeaderNote}
                 <div class="space-y-2">
-                    ${TIME_OPTIONS.map(opt => {
+                    ${availableTimeOptions.map(opt => {
                         const isSelected = selectedTimeOption && selectedTimeOption.id === opt.id;
                         return `
                         <button type="button" data-time-id="${opt.id}"
@@ -1861,9 +2004,9 @@
 
             card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
                 card.querySelectorAll('button').forEach(b => b.disabled = true);
-                appendUserMessage('← 回到上一題重選暱稱');
+                appendUserMessage('← 回到上一題重選日期');
                 showTypingIndicator();
-                setTimeout(() => askNicknameQuestion(), 420);
+                setTimeout(() => askQuestionStep1(), 420);
             });
 
             card.querySelectorAll('.time-opt-btn').forEach(btn => {
@@ -1871,21 +2014,32 @@
                     const chosen = TIME_OPTIONS.find(o => o.id === btn.dataset.timeId);
                     if (!chosen) return;
                     card.querySelectorAll('button').forEach(b => b.disabled = true);
-                    selectedTimeOption = chosen;
+
+                    const niceDate = formatWeekendDate(selectedDateValue);
+                    if (niceDate) {
+                        selectedTimeOption = {
+                            ...chosen,
+                            label: `${niceDate} · ${chosen.label}`
+                        };
+                        appendUserMessage(`我選「${niceDate} ${chosen.label}」${chosen.icon}`);
+                    } else {
+                        selectedTimeOption = chosen;
+                        appendUserMessage(chosen.replyMsg);
+                    }
+
                     setHeaderHamsterMood('happy');
-                    appendUserMessage(chosen.replyMsg);
                     showTypingIndicator();
                     setTimeout(() => {
                         appendAiMessage(chosen.aiReact);
-                        setTimeout(() => askQuestionStep2(), 550);
+                        setTimeout(() => askQuestionStep3(), 550);
                     }, 520);
                 });
             });
         }
 
-        // 第二題：約會行程（複選 + 回到上一題 + 最下面那項反灰其餘選項）
-        function askQuestionStep2() {
-            currentChatStep = 'step2';
+        // 第三題：約會行程（複選 + 回到上一題 + 最下面那項反灰其餘選項）
+        function askQuestionStep3() {
+            currentChatStep = 'step3';
             setHeaderHamsterMood('question');
 
             const lastActId = ACTIVITY_OPTIONS[ACTIVITY_OPTIONS.length - 1].id;
@@ -1895,7 +2049,7 @@
             card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
             card.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-black text-fuchsia-600 bg-fuchsia-50 px-2.5 py-0.5 rounded-full">問題 2 / 3 · 想做的事（可複選）</span>
+                    <span class="text-[11px] font-black text-fuchsia-600 bg-fuchsia-50 px-2.5 py-0.5 rounded-full">問題 3 / 4 · 想做的事（可複選）</span>
                     <button type="button" class="prev-step-btn text-[11px] font-bold text-stone-500 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 px-2.5 py-1 rounded-full transition-colors cursor-pointer">
                         ← 回到上一題
                     </button>
@@ -1963,9 +2117,9 @@
 
             card.querySelector('.prev-step-btn')?.addEventListener('click', () => {
                 card.querySelectorAll('button').forEach(b => b.disabled = true);
-                appendUserMessage('← 回到上一題重選時間');
+                appendUserMessage('← 回到上一題重選時段');
                 showTypingIndicator();
-                setTimeout(() => askQuestionStep1(), 420);
+                setTimeout(() => askQuestionStep2(), 420);
             });
 
             card.querySelectorAll('.act-opt-btn').forEach(btn => {
@@ -1975,7 +2129,6 @@
                     const idx = selectedActivities.findIndex(a => a.id === opt.id);
 
                     if (opt.id === lastActId) {
-                        // 點選最下面一項：若原本已選則取消，否則僅保留最下面這項並將其他反灰
                         selectedActivities = idx >= 0 ? [] : [opt];
                     } else {
                         if (selectedActivities.some(a => a.id === lastActId)) return;
@@ -2001,14 +2154,14 @@
                 showTypingIndicator();
                 setTimeout(() => {
                     appendAiMessage(`太會選了吧！${names} 聽起來就超級幸福 😍 接著最後一題小約定！`);
-                    setTimeout(() => askQuestionStep3(), 550);
+                    setTimeout(() => askQuestionStep4(), 550);
                 }, 520);
             });
         }
 
-        // 第三題：絕對不會做的事（複選 + 回到上一題 + 最下面那項反灰其餘選項）
-        function askQuestionStep3() {
-            currentChatStep = 'step3';
+        // 第四題：絕對不會做的事（複選 + 回到上一題 + 最下面那項反灰其餘選項）
+        function askQuestionStep4() {
+            currentChatStep = 'step4';
             setHeaderHamsterMood('question');
 
             const lastForbId = FORBIDDEN_OPTIONS[FORBIDDEN_OPTIONS.length - 1].id;
@@ -2018,7 +2171,7 @@
             card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
             card.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-black text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full">問題 3 / 3 · 約會公約（可複選）</span>
+                    <span class="text-[11px] font-black text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full">問題 4 / 4 · 約會公約（可複選）</span>
                     <button type="button" class="prev-step-btn text-[11px] font-bold text-stone-500 hover:text-rose-600 bg-stone-100 hover:bg-rose-50 px-2.5 py-1 rounded-full transition-colors cursor-pointer">
                         ← 回到上一題
                     </button>
@@ -2088,7 +2241,7 @@
                 card.querySelectorAll('button').forEach(b => b.disabled = true);
                 appendUserMessage('← 回到上一題重選行程');
                 showTypingIndicator();
-                setTimeout(() => askQuestionStep2(), 420);
+                setTimeout(() => askQuestionStep3(), 420);
             });
 
             card.querySelectorAll('.forb-opt-btn').forEach(btn => {
@@ -2129,10 +2282,10 @@
             });
         }
 
-        // 完成三題後的總結確認卡，點擊後進入第三頁小倉鼠親筆寫信
+        // 完成四題後的總結確認卡，點擊後進入第三頁小倉鼠親筆寫信
         function appendFinalSummaryCard() {
             currentChatStep = 'summary';
-            const timeText = selectedTimeOption ? selectedTimeOption.label : '這週末兩天都要！';
+            const timeText = selectedTimeOption ? selectedTimeOption.label : '週末兩天都要！';
             const actText = selectedActivities.map(a => a.label).join('、');
             const forbText = selectedForbiddens.map(f => f.label).join('、');
 
@@ -2185,7 +2338,7 @@
                 appendUserMessage(`叫我「${userNickname}」就好囉 ✨`);
                 showTypingIndicator();
                 setTimeout(() => {
-                    appendAiMessage(`收到！<strong>${userNickname}</strong> 這個稱呼太可愛啦 💕 接下來幫我選 3 個小問題吧！`);
+                    appendAiMessage(`收到！<strong>${userNickname}</strong> 這個稱呼太可愛啦 💕 接下來幫我選 4 個小問題吧！`);
                     setTimeout(() => askQuestionStep1(), 550);
                 }, 480);
             } else {
@@ -2215,6 +2368,7 @@
             userNickname = '';
             awaitingNicknameInput = false;
             selectedTimeOption = null;
+            selectedDateValue = '';
             selectedActivities = [];
             selectedForbiddens = [];
             extraNoteText = '';
@@ -2231,7 +2385,7 @@
          */
         function buildInvitationLetterText() {
             const name = userNickname || '最可愛的妳';
-            const timeStr = selectedTimeOption ? selectedTimeOption.label : '這週末兩天都要！';
+            const timeStr = selectedTimeOption ? selectedTimeOption.label : '週末兩天都要！';
             const actStr = selectedActivities.length > 0
                 ? selectedActivities.map(a => a.label).join('、')
                 : '質感美食 & 甜點咖啡廳';
@@ -2242,8 +2396,8 @@
             const lines = [
                 `親愛的 ${name}：`,
                 ``,
-                `謝謝妳點下了「好啊 ❤️」，這絕對是這週最讓人心動的好消息！`,
-                `鼠鼠已經幫妳把這週末的專屬約會行程仔細寫下來囉：`,
+                `謝謝妳點下了「好啊 ❤️」，這絕對是本週最讓人心動的好消息！`,
+                `鼠鼠已經幫妳把週末的專屬約會行程仔細寫下來囉：`,
                 `📅 約會時間：${timeStr}`,
                 `✨ 期待行程：${actStr}`,
                 `🛡️ 滿分公約：${forbStr}`
@@ -2255,7 +2409,7 @@
 
             lines.push(
                 ``,
-                `這週末我會準時帶著滿滿的笑容去見妳，一起創造超棒的回憶吧！💛`
+                `週末我會準時帶著滿滿的笑容去見妳，一起創造超棒的回憶吧！💛`
             );
 
             return lines.join('\n');

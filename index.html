@@ -755,7 +755,7 @@
                     <div class="text-left">
                         <div class="flex items-center gap-1.5">
                             <h2 id="chat-partner-name" class="text-sm sm:text-base font-extrabold text-stone-800 leading-tight">
-                                小倉鼠特派員
+                                鼠鼠特派員
                             </h2>
                             <span class="px-1.5 py-0.5 text-[10px] font-black rounded-md bg-gradient-to-r from-amber-500 to-rose-500 text-white tracking-wider">
                                 AI 助理
@@ -763,7 +763,7 @@
                         </div>
                         <p id="chat-status-text" class="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
                             <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>小倉鼠・在線為您安排</span>
+                            <span>鼠鼠・在線為您安排</span>
                         </p>
                     </div>
                 </div>
@@ -835,7 +835,7 @@
                     <span>← 返回對話框</span>
                 </button>
                 <span id="letter-writing-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200 shadow-xs">
-                    <span class="animate-bounce">✍️</span> 小倉鼠親筆書寫中...
+                    <span class="animate-bounce">✍️</span> 鼠鼠親筆書寫中...
                 </span>
             </div>
 
@@ -983,7 +983,7 @@
 
                 <!-- 右下角火漆愛心印章（寫完後蓋下，內為黃色愛心） -->
                 <div id="letter-wax-seal" class="hidden absolute bottom-3 right-4 flex items-center gap-2">
-                    <span class="text-[11px] font-extrabold text-rose-500 tracking-wider">Signed by 小倉鼠特派員</span>
+                    <span class="text-[11px] font-extrabold text-rose-500 tracking-wider">Signed by 鼠鼠特派員</span>
                     <div class="w-12 h-12 rounded-full bg-gradient-to-br from-rose-500 to-red-600 border-2 border-rose-300 shadow-md flex items-center justify-center">
                         <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none">
                             <path d="M18 30 C18 30 6 21 6 13 C6 9 9.5 6 13.5 6 C16 6 17.5 7.5 18 9 C18.5 7.5 20 6 22.5 6 C26.5 6 30 9 30 13 C30 21 18 30 18 30 Z" fill="#FACC15" stroke="#FEF08A" stroke-width="1.2"/>
@@ -1037,10 +1037,10 @@
 
             <div class="space-y-3 text-left">
                 <div>
-                    <label for="input-title" class="block text-xs font-bold text-stone-600 mb-1">邀請主標題</label>
-                    <input id="input-title" type="text" maxlength="40"
+                    <label for="input-partner" class="block text-xs font-bold text-stone-600 mb-1">鼠鼠特派員名稱</label>
+                    <input id="input-partner" type="text" maxlength="20"
                         class="w-full px-3.5 py-2 rounded-xl border border-rose-200 focus:outline-none focus:border-rose-400 text-sm text-stone-700"
-                        placeholder="例如：這週末有空一起約會嗎？😊">
+                        placeholder="例如：鼠鼠特派員">
                 </div>
                 <div>
                     <label for="input-subtitle" class="block text-xs font-bold text-stone-600 mb-1">邀請副標題</label>
@@ -1082,7 +1082,7 @@
         const DEFAULT_CONFIG = {
             title: '這週末有空一起約會嗎？😊',
             subtitle: '我想帶妳去吃好吃的、逛逛街，只要有妳在的地方都超棒 ✨',
-            partner: '小倉鼠特派員',
+            partner: '鼠鼠特派員',
             successMsg: '我就知道妳一定會答應！這週末我們一起去約會吧 ❤️'
         };
 
@@ -1098,7 +1098,7 @@
         const TEASE_HINTS = [
             '咦？「好啊」直接把「不要」撞碎並搶走位置啦 💥❤️',
             '再點「不要」還會繼續被「好啊」撞飛喔 😜',
-            '小倉鼠快哭出來了啦，選「好啊」嘛 🥺',
+            '鼠鼠快哭出來了啦，選「好啊」嘛 🥺',
             '這顆「不要」已經快撐不住囉 🙅‍♀️',
             '再撞最後一下，否定選項就要徹底消失啦 👀',
             '「不要」徹底碎光消失囉！王者「好啊 ❤️」加冕登基 👑✨'
@@ -1144,7 +1144,7 @@
                 label: '週六下午',
                 sub: '陽光暖暖的悠閒午後時光',
                 replyMsg: '我選「週六下午」☀️',
-                aiReact: '太棒了！週六下午光線最溫柔，小倉鼠已經幫妳標記在行事曆上囉 🗓️💛'
+                aiReact: '太棒了！週六下午光線最溫柔，鼠鼠已經幫妳標記在行事曆上囉 🗓️💛'
             },
             {
                 id: 'sat-evening',
@@ -1169,7 +1169,7 @@
                 sub: '只要跟你一起，什麼時候都超棒',
                 badge: '小朋友才選擇',
                 replyMsg: '「這週末兩天都要！」💖',
-                aiReact: '哇嗚！！小朋友才做選擇，大人當然全都要！小倉鼠開心到轉圈圈啦 🎉🐹💕'
+                aiReact: '哇嗚！！小朋友才做選擇，大人當然全都要！鼠鼠開心到轉圈圈啦 🎉🐹💕'
             }
         ];
 
@@ -1225,7 +1225,7 @@
                 id: 'all-forbidden',
                 icon: '🙅‍♂️',
                 label: '以上通通絕對不會發生！',
-                sub: '小倉鼠親自監督 100% 滿分表現'
+                sub: '鼠鼠親自監督 100% 滿分表現'
             }
         ];
 
@@ -1697,9 +1697,9 @@
         function setChatStatusTyping(isTyping) {
             if (!chatStatusText) return;
             if (isTyping) {
-                chatStatusText.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span><span class="text-amber-600">小倉鼠正在輸入中...</span>`;
+                chatStatusText.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span><span class="text-amber-600">鼠鼠正在輸入中...</span>`;
             } else {
-                chatStatusText.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>小倉鼠・在線為您安排</span>`;
+                chatStatusText.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>鼠鼠・在線為您安排</span>`;
             }
         }
 
@@ -1766,7 +1766,7 @@
             setHeaderHamsterMood('question');
             chatTextInput.placeholder = '也可以直接選上方卡片，或在此輸入暱稱 ✨';
 
-            appendAiMessage(`${currentConfig.successMsg}<br>在開始安排完美約會之前，先告訴小倉鼠該怎麼稱呼妳好呢？🥰`);
+            appendAiMessage(`${currentConfig.successMsg}<br>在開始安排完美約會之前，先告訴鼠鼠該怎麼稱呼妳好呢？🥰`);
 
             const card = document.createElement('div');
             card.className = 'bg-white/95 border border-pink-200 rounded-2xl p-3.5 shadow-sm space-y-2.5 msg-bubble-anim text-left';
@@ -2123,7 +2123,7 @@
                 appendUserMessage(`我的約會公約：${names}`);
                 showTypingIndicator();
                 setTimeout(() => {
-                    appendAiMessage(`小倉鼠已經把 ${userNickname} 的所有願望都記下來囉！請小倉鼠親自為妳手寫一封正式約會邀請函 ✍️💛`);
+                    appendAiMessage(`鼠鼠已經把 ${userNickname} 的所有願望都記下來囉！請鼠鼠親自為妳手寫一封正式約會邀請函 ✍️💛`);
                     setTimeout(() => appendFinalSummaryCard(), 650);
                 }, 520);
             });
@@ -2154,7 +2154,7 @@
                 <button type="button"
                     class="open-letter-page-btn w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                     <span>✍️</span>
-                    <span>查看小倉鼠親手寫的專屬邀請函</span>
+                    <span>查看鼠鼠親手寫的專屬邀請函</span>
                 </button>
             `;
             chatMessages.appendChild(card);
@@ -2194,10 +2194,10 @@
                 showTypingIndicator();
                 setTimeout(() => {
                     if (currentChatStep === 'summary') {
-                        appendAiMessage(`小倉鼠已經把「${val}」加進專屬備註並重新更新確認單囉 📝💛`);
+                        appendAiMessage(`鼠鼠已經把「${val}」加進專屬備註並重新更新確認單囉 📝💛`);
                         setTimeout(() => appendFinalSummaryCard(), 450);
                     } else {
-                        appendAiMessage(`小倉鼠已經把「${val}」貼心備註進約會邀請函裡囉 📝💛`);
+                        appendAiMessage(`鼠鼠已經把「${val}」貼心備註進約會邀請函裡囉 📝💛`);
                     }
                 }, 450);
             }
@@ -2243,7 +2243,7 @@
                 `親愛的 ${name}：`,
                 ``,
                 `謝謝妳點下了「好啊 ❤️」，這絕對是這週最讓人心動的好消息！`,
-                `小倉鼠已經幫妳把這週末的專屬約會行程仔細寫下來囉：`,
+                `鼠鼠已經幫妳把這週末的專屬約會行程仔細寫下來囉：`,
                 `📅 約會時間：${timeStr}`,
                 `✨ 期待行程：${actStr}`,
                 `🛡️ 滿分公約：${forbStr}`
@@ -2398,7 +2398,7 @@
             const pigeon = document.getElementById('postman-pigeon-carrier');
 
             // 重置第三頁初始狀態
-            badge.innerHTML = `<span class="animate-bounce">✍️</span> 小倉鼠親筆書寫中...`;
+            badge.innerHTML = `<span class="animate-bounce">✍️</span> 鼠鼠親筆書寫中...`;
             badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200 shadow-xs';
             sceneWriting.classList.remove('hidden');
             sceneDeliver.classList.add('hidden');
